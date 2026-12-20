@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Планер 2027">
+    <meta name="application-name" content="Планер 2027">
+    <meta name="theme-color" content="#4A6B5D">
+    <title>Сімейний планер 2027</title>
+
+    <!-- Crisp SVG Favicon for Browser Tabs -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234A6B5D'/%3E%3Crect x='10' y='13' width='44' height='41' rx='8' fill='%23FCFBFA'/%3E%3Crect x='10' y='13' width='44' height='14' rx='8' fill='%232F423B'/%3E%3Crect x='10' y='21' width='44' height='6' fill='%232F423B'/%3E%3Crect x='20' y='8' width='4' height='9' rx='2' fill='%23FFFFFF'/%3E%3Crect x='40' y='8' width='4' height='9' rx='2' fill='%23FFFFFF'/%3E%3Crect x='16' y='32' width='8' height='16' rx='3' fill='%23356D91'/%3E%3Crect x='28' y='36' width='8' height='12' rx='3' fill='%23B24D44'/%3E%3Crect x='40' y='32' width='8' height='16' rx='3' fill='%23337550'/%3E%3C/svg%3E">
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'Roboto', 'sans-serif'],
+                    },
+                    colors: {
+                        ivory: '#F8F7F4',
+                        sage: {
+                            DEFAULT: '#4A6B5D',
+                            light: '#EBF1EE',
+                            dark: '#3A5549',
+                        },
+                        slateforest: '#2F423B',
+                    },
+                    borderRadius: {
+                        'ios': '16px',
+                        'ios-lg': '20px',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        html, body {
+            background-color: #F4F2ED;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: none;
+        }
+        @media (min-width: 1024px) {
+            html, body {
+                background-color: #F2F0EA;
+            }
+        }
+        button, select, input, a {
+            touch-action: manipulation;
+        }
+        .min-h-app {
+            min-height: 100vh;
+            min-height: 100dvh;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .pb-safe {
+            padding-bottom: max(1rem, env(safe-area-inset-bottom));
+        }
+        .pt-safe {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        /* Native bottom sheet on mobile, centered sleek dialog on desktop */
+        .sheet-backdrop {
+            transition: opacity 0.25s ease;
+        }
+        .sheet-panel {
+            transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.24s ease;
+        }
+        @media (max-width: 1023px) {
+            .sheet-panel.is-closed { transform: translateY(100%); }
+            .sheet-panel.is-open { transform: translateY(0); }
+        }
+        @media (min-width: 1024px) {
+            .modal-wrapper {
+                align-items: center !important;
+                padding: 1.5rem;
+            }
+            .sheet-panel {
+                border-radius: 24px !important;
+                border: 1px solid rgba(47, 66, 59, 0.12) !important;
+                max-height: 88vh !important;
+                max-width: 520px !important;
+            }
+            .sheet-panel.is-closed {
+                transform: scale(0.95) translateY(10px);
+                opacity: 0;
+            }
+            .sheet-panel.is-open {
+                transform: scale(1) translateY(0);
+                opacity: 1;
+            }
+            .sheet-handle {
+                display: none !important;
+            }
+        }
+        /* Micro animations for badge, banner & highlighted rows */
+        @keyframes badgePop {
+            0% { transform: scale(0.45); }
+            65% { transform: scale(1.22); }
+            100% { transform: scale(1); }
+        }
+        .badge-pop {
+            animation: badgePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        @keyframes rowFlash {
+            0% { box-shadow: 0 0 0 0 rgba(74, 107, 93, 0.45); background-color: rgba(235, 241, 238, 0.95); }
+            70% { box-shadow: 0 0 0 6px rgba(74, 107, 93, 0); background-color: rgba(235, 241, 238, 0.55); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 107, 93, 0); background-color: transparent; }
+        }
+        .row-flash {
+            border-radius: 14px;
+            animation: rowFlash 1.4s ease-out;
+        }
+        #liveAlertBanner {
+            transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+        }
+    </style>
+</head>
+<body class="font-sans text-slateforest antialiased selection:bg-sage/20">
+
+    <!-- LIVE IN-APP CHANGE NOTIFICATION BANNER -->
+    <div id="liveAlertBanner" role="status" aria-live="polite"
+        style="top: max(0.75rem, env(safe-area-inset-top));"
+        class="fixed left-1/2 -translate-x-1/2 -translate-y-[140%] opacity-0 pointer-events-none z-[75] w-[calc(100%-1.5rem)] max-w-[440px]">
+        <div class="bg-white/95 backdrop-blur-md rounded-2xl border border-sage/30 shadow-2xl p-3 flex items-start gap-2.5">
+            <button id="liveAlertOpenBtn" type="button" class="flex-1 min-w-0 flex items-start gap-2.5 text-left">
+                <div id="liveAlertAvatar" class="w-9 h-9 rounded-xl bg-sage-light text-sage font-extrabold text-sm flex items-center justify-center shrink-0">
+                    🔔
+                </div>
+                <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-sage">Нова зміна</span>
+                        <span id="liveAlertExtraCount" style="display:none;" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-sage text-white leading-none"></span>
+                    </div>
+                    <p id="liveAlertText" class="text-[13px] font-bold text-slateforest leading-snug break-words mt-0.5"></p>
+                    <p id="liveAlertMeta" class="text-[11px] font-medium text-stone-500 mt-0.5 truncate"></p>
+                </div>
+            </button>
+            <button id="liveAlertCloseBtn" type="button" aria-label="Сховати сповіщення"
+                class="w-7 h-7 rounded-lg text-stone-400 hover:bg-stone-100 hover:text-slateforest flex items-center justify-center shrink-0 active:scale-90 transition-transform">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- APP SHELL: Native mobile app on phones, full-width website on desktop -->
+    <div id="app" class="min-h-app w-full flex flex-col bg-ivory lg:bg-transparent">
+
+        <!-- STICKY TOP HEADER -->
+        <header class="sticky top-0 z-30 bg-ivory/95 lg:bg-white/95 backdrop-blur-md border-b border-stone-200/80">
+            <!-- MOBILE HEADER (< 1024px) -->
+            <div class="lg:hidden pt-safe px-4 pb-3">
+                <!-- Row 1: Title, Sync Status, Quick Add, Bell & Settings -->
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <div class="w-9 h-9 rounded-xl shadow-sm overflow-hidden shrink-0">
+                            <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <defs>
+                                    <linearGradient id="headerIconGradM" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                                        <stop offset="0%" stop-color="#5E8675"/>
+                                        <stop offset="55%" stop-color="#4A6B5D"/>
+                                        <stop offset="100%" stop-color="#2B3F36"/>
+                                    </linearGradient>
+                                </defs>
+                                <rect width="64" height="64" fill="url(#headerIconGradM)"/>
+                                <rect x="9.5" y="12.5" width="45" height="42" rx="7.5" fill="#FCFBFA"/>
+                                <path d="M9.5 20C9.5 15.8579 12.8579 12.5 17 12.5H47C51.1421 12.5 54.5 15.8579 54.5 20V26H9.5V20Z" fill="#2F423B"/>
+                                <rect x="19" y="8" width="4" height="8" rx="2" fill="#FFFFFF"/>
+                                <rect x="41" y="8" width="4" height="8" rx="2" fill="#FFFFFF"/>
+                                <text x="32" y="22.8" text-anchor="middle" fill="#F8F7F4" font-family="Inter, -apple-system, Roboto, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.3">2027</text>
+                                <rect x="14" y="30" width="10.5" height="12" rx="2.5" fill="#356D91"/>
+                                <rect x="14" y="44" width="10.5" height="7" rx="2.5" fill="#CEE2EF"/>
+                                <rect x="26.75" y="30" width="10.5" height="8" rx="2.5" fill="#F4D6D1"/>
+                                <rect x="26.75" y="40" width="10.5" height="11" rx="2.5" fill="#B24D44"/>
+                                <rect x="39.5" y="30" width="10.5" height="10" rx="2.5" fill="#337550"/>
+                                <rect x="39.5" y="42" width="10.5" height="9" rx="2.5" fill="#C8E6D4"/>
+                            </svg>
+                        </div>
+                        <div class="min-w-0">
+                            <h1 class="text-[16px] font-bold tracking-tight text-slateforest leading-tight truncate">Сімейний планер 2027</h1>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <span data-sync-dot class="w-2 h-2 rounded-full bg-amber-400 transition-colors shrink-0"></span>
+                                <span data-sync-text class="text-[11px] font-medium text-stone-500 truncate">Підключення...</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <!-- Quick Custom Event Add -->
+                        <button type="button" data-action="quick-new-event" aria-label="Нова справа"
+                            class="p-2.5 rounded-xl bg-sage text-white shadow-sm active:scale-95 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                        </button>
+                        <!-- Activity Bell -->
+                        <button type="button" data-action="open-activity" aria-label="Історія змін та сповіщення"
+                            class="relative p-2.5 rounded-xl bg-white border border-stone-200/80 text-slateforest shadow-sm active:scale-95 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                            </svg>
+                            <span data-activity-badge style="display:none;"
+                                class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold items-center justify-center ring-2 ring-ivory tabular-nums">0</span>
+                        </button>
+                        <!-- Settings -->
+                        <button type="button" data-action="open-settings" aria-label="Налаштування та спільний доступ"
+                            class="p-2.5 rounded-xl bg-white border border-stone-200/80 text-slateforest shadow-sm active:scale-95 transition-transform">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Row 2: Segmented Control -->
+                <div class="bg-stone-200/70 p-1 rounded-2xl flex items-center mb-3">
+                    <button type="button" data-mode-btn="day" class="flex-1 py-2 text-sm font-semibold rounded-xl transition-all bg-white text-slateforest shadow-sm">
+                        День
+                    </button>
+                    <button type="button" data-mode-btn="week" class="flex-1 py-2 text-sm font-semibold rounded-xl transition-all text-stone-500 hover:text-slateforest">
+                        Огляд тижня
+                    </button>
+                </div>
+
+                <!-- Row 3: Week Selector -->
+                <div class="flex items-center gap-2">
+                    <button type="button" data-action="prev-week" aria-label="Попередній тиждень"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-stone-200/80 text-slateforest shadow-sm active:scale-95 transition-transform shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                        </svg>
+                    </button>
+                    <div class="relative flex-1 min-w-0">
+                        <select data-week-select aria-label="Вибір тижня"
+                            class="w-full h-10 appearance-none bg-white border border-stone-200/80 rounded-xl pl-3.5 pr-9 text-base sm:text-sm font-semibold text-slateforest shadow-sm focus:outline-none focus:ring-2 focus:ring-sage/40">
+                        </select>
+                        <svg class="w-4 h-4 text-stone-400 absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                    <button type="button" data-action="next-week" aria-label="Наступний тиждень"
+                        class="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-stone-200/80 text-slateforest shadow-sm active:scale-95 transition-transform shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <!-- Row 4: Mobile 7-Day Strip (Day mode only) -->
+                <div id="mobileDayStrip" class="mt-3 grid grid-cols-7 gap-1.5"></div>
+            </div>
+
+            <!-- Mobile Sticky Column Headers (Day mode only) -->
+            <div id="mobileDayColumnHeaders" class="lg:hidden border-t border-stone-200/70 px-2 py-2 grid grid-cols-[54px_1fr_1fr_1fr] gap-1.5 text-center bg-ivory/95">
+                <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-400 flex items-center justify-center">Час</div>
+                <button type="button" data-member="0" class="member-header-btn text-xs font-bold py-1.5 px-1 rounded-xl border shadow-sm transition-all active:scale-95">Назар</button>
+                <button type="button" data-member="1" class="member-header-btn text-xs font-bold py-1.5 px-1 rounded-xl border shadow-sm transition-all active:scale-95">Жанна</button>
+                <button type="button" data-member="2" class="member-header-btn text-xs font-bold py-1.5 px-1 rounded-xl border shadow-sm transition-all active:scale-95">Міша</button>
+            </div>
+
+            <!-- DESKTOP WEBSITE HEADER (>= 1024px) -->
+            <div class="hidden lg:flex max-w-[1440px] mx-auto px-6 h-[72px] items-center justify-between gap-4">
+                <!-- Brand -->
+                <div class="flex items-center gap-3 shrink-0">
+                    <div class="w-10 h-10 rounded-xl shadow-sm overflow-hidden shrink-0 ring-1 ring-black/5">
+                        <svg class="w-full h-full" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="headerIconGradD" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#5E8675"/>
+                                    <stop offset="55%" stop-color="#4A6B5D"/>
+                                    <stop offset="100%" stop-color="#2B3F36"/>
+                                </linearGradient>
+                            </defs>
+                            <rect width="64" height="64" fill="url(#headerIconGradD)"/>
+                            <rect x="9.5" y="12.5" width="45" height="42" rx="7.5" fill="#FCFBFA"/>
+                            <path d="M9.5 20C9.5 15.8579 12.8579 12.5 17 12.5H47C51.1421 12.5 54.5 15.8579 54.5 20V26H9.5V20Z" fill="#2F423B"/>
+                            <rect x="19" y="8" width="4" height="8" rx="2" fill="#FFFFFF"/>
+                            <rect x="41" y="8" width="4" height="8" rx="2" fill="#FFFFFF"/>
+                            <text x="32" y="22.8" text-anchor="middle" fill="#F8F7F4" font-family="Inter, sans-serif" font-size="8.5" font-weight="700" letter-spacing="0.3">2027</text>
+                            <rect x="14" y="30" width="10.5" height="12" rx="2.5" fill="#356D91"/>
+                            <rect x="14" y="44" width="10.5" height="7" rx="2.5" fill="#CEE2EF"/>
+                            <rect x="26.75" y="30" width="10.5" height="8" rx="2.5" fill="#F4D6D1"/>
+                            <rect x="26.75" y="40" width="10.5" height="11" rx="2.5" fill="#B24D44"/>
+                            <rect x="39.5" y="30" width="10.5" height="10" rx="2.5" fill="#337550"/>
+                            <rect x="39.5" y="42" width="10.5" height="9" rx="2.5" fill="#C8E6D4"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold tracking-tight text-slateforest leading-tight">Сімейний планер 2027</h1>
+                        <div class="flex items-center gap-1.5 mt-0.5">
+                            <span data-sync-dot class="w-2 h-2 rounded-full bg-amber-400 transition-colors shrink-0"></span>
+                            <span data-sync-text class="text-[11px] font-semibold text-stone-500">Підключення...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center Navigation & Week Controls -->
+                <div class="flex items-center gap-3 flex-1 justify-center max-w-2xl">
+                    <div class="bg-stone-100 p-1 rounded-xl flex items-center border border-stone-200/70 shrink-0">
+                        <button type="button" data-mode-btn="day" class="px-4 py-1.5 text-sm font-semibold rounded-lg transition-all bg-white text-slateforest shadow-sm">
+                            День
+                        </button>
+                        <button type="button" data-mode-btn="week" class="px-4 py-1.5 text-sm font-semibold rounded-lg transition-all text-stone-500 hover:text-slateforest">
+                            Огляд тижня
+                        </button>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-1 max-w-[340px]">
+                        <button type="button" data-action="prev-week" aria-label="Попередній тиждень"
+                            class="w-9 h-9 flex items-center justify-center rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-slateforest transition-colors shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                        <div class="relative flex-1 min-w-0">
+                            <select data-week-select aria-label="Вибір тижня"
+                                class="w-full h-9 appearance-none bg-stone-50 hover:bg-white border border-stone-200/80 rounded-xl pl-3 pr-8 text-sm font-semibold text-slateforest focus:outline-none focus:ring-2 focus:ring-sage/40 cursor-pointer">
+                            </select>
+                            <svg class="w-4 h-4 text-stone-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                            </svg>
+                        </div>
+                        <button type="button" data-action="next-week" aria-label="Наступний тиждень"
+                            class="w-9 h-9 flex items-center justify-center rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-slateforest transition-colors shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Desktop Actions -->
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" data-action="quick-new-event"
+                        class="px-4 py-2 rounded-xl bg-sage hover:bg-sage-dark text-white text-sm font-semibold shadow-sm flex items-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                        </svg>
+                        Додати справу
+                    </button>
+                    <button type="button" data-action="open-activity" aria-label="Історія змін та сповіщення"
+                        class="relative p-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-slateforest transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span data-activity-badge style="display:none;"
+                            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-extrabold items-center justify-center ring-2 ring-white tabular-nums">0</span>
+                    </button>
+                    <button type="button" data-action="open-settings" aria-label="Налаштування та спільний доступ"
+                        class="p-2.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200/80 text-slateforest transition-colors">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="flex-1 w-full lg:max-w-[1440px] lg:mx-auto flex flex-col">
+
+            <!-- VIEW 1: DAY MODE -->
+            <section id="dayView" class="flex-1 flex flex-col lg:grid lg:grid-cols-[310px_1fr] lg:gap-6 lg:px-6 lg:py-6 lg:items-start pb-safe">
+
+                <!-- DESKTOP LEFT SIDEBAR -->
+                <aside class="hidden lg:flex flex-col gap-4 sticky top-[96px]">
+                    <!-- Selected Day Summary + Week Days Vertical Strip -->
+                    <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-4 space-y-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-sage">Обраний день</p>
+                                <h2 id="desktopDayTitle" class="text-lg font-extrabold text-slateforest mt-0.5 leading-tight"></h2>
+                                <p id="desktopDaySub" class="text-xs font-medium text-stone-500 mt-0.5"></p>
+                            </div>
+                            <button type="button" data-action="go-today"
+                                class="px-2.5 py-1.5 rounded-lg bg-sage-light hover:bg-sage hover:text-white text-sage text-xs font-bold transition-colors shrink-0">
+                                Сьогодні
+                            </button>
+                        </div>
+                        <div id="desktopDayStrip" class="grid grid-cols-7 gap-1 pt-1"></div>
+                    </div>
+
+                    <!-- Quick Actions Card -->
+                    <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-4 space-y-2.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Швидке додавання</p>
+                        <button type="button" data-action="quick-new-allday"
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold flex items-center justify-center gap-2 transition-colors">
+                            <span>☀️</span> Додати справу на цілий день
+                        </button>
+                        <button type="button" data-action="share-week"
+                            class="w-full py-2.5 px-3.5 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 text-slateforest text-xs font-semibold flex items-center justify-center gap-2 transition-colors">
+                            <svg class="w-4 h-4 text-sage" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                            </svg>
+                            Поділитися тижнем
+                        </button>
+                    </div>
+
+                    <!-- Member Filter Card -->
+                    <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm p-4 space-y-2.5">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Фільтр учасників</p>
+                        <div id="desktopMemberFilters" class="space-y-1.5"></div>
+                    </div>
+                </aside>
+
+                <!-- SCHEDULE BOARD (Mobile full-width / Desktop spacious card) -->
+                <div class="flex-1 min-w-0 bg-ivory lg:bg-white lg:rounded-2xl lg:border lg:border-stone-200/80 lg:shadow-sm lg:overflow-hidden">
+                    <!-- Desktop Schedule Column Headers -->
+                    <div id="desktopDayColumnHeaders" class="hidden lg:grid grid-cols-[84px_1fr_1fr_1fr] gap-2 px-4 py-3 bg-stone-50/90 border-b border-stone-200/80 items-center text-center">
+                        <div class="text-xs font-bold uppercase tracking-wider text-stone-400">Час</div>
+                        <button type="button" data-member="0" class="member-header-btn text-sm font-bold py-2 px-3 rounded-xl border transition-all">Назар</button>
+                        <button type="button" data-member="1" class="member-header-btn text-sm font-bold py-2 px-3 rounded-xl border transition-all">Жанна</button>
+                        <button type="button" data-member="2" class="member-header-btn text-sm font-bold py-2 px-3 rounded-xl border transition-all">Міша</button>
+                    </div>
+
+                    <!-- ALL-DAY ROW (Always visible so users can tap directly or view all-day events) -->
+                    <div id="allDayRowContainer" class="px-2 lg:px-4 pt-2 pb-1.5 border-b border-stone-200/70 bg-amber-50/35"></div>
+
+                    <!-- EARLY EVENTS (before 07:30, shown only when present) -->
+                    <div id="earlyEventsContainer" class="hidden px-2 lg:px-4 py-2 border-b border-stone-200/70 bg-sky-50/35"></div>
+
+                    <!-- 28 HALF-HOUR SLOTS (07:30 - 21:30) -->
+                    <div id="dayGrid" class="px-2 lg:px-4 py-2 lg:py-3 space-y-1.5 lg:space-y-2"></div>
+
+                    <!-- LATE EVENTS (at/after 21:30, shown only when present) -->
+                    <div id="lateEventsContainer" class="hidden px-2 lg:px-4 py-2 border-t border-stone-200/70 bg-indigo-50/35"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: WEEK OVERVIEW MODE -->
+            <section id="weekView" class="hidden flex-1 flex-col px-4 lg:px-6 py-4 lg:py-6 pb-safe space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-stone-200/80 shadow-sm">
+                    <div>
+                        <p class="text-[11px] font-bold text-stone-400 uppercase tracking-wider">Обраний тиждень</p>
+                        <p id="weekSummaryTitle" class="text-base lg:text-lg font-extrabold text-slateforest mt-0.5"></p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" data-action="quick-new-event"
+                            class="hidden sm:flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200/80 text-slateforest text-xs font-bold transition-colors">
+                            + Додати справу
+                        </button>
+                        <button type="button" data-action="share-week"
+                            class="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-sage hover:bg-sage-dark text-white text-xs font-bold shadow-sm active:scale-95 transition-all">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/>
+                            </svg>
+                            Поділитися тижнем
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 7 Day Cards: 1 col mobile, 2 cols tablet, 3-4 cols desktop -->
+                <div id="weekCardsContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-3.5 lg:gap-4 items-start"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODAL: ADD / EDIT TASK (Bottom Sheet on Mobile, Centered Dialog on Desktop) -->
+    <div id="taskModal" class="modal-wrapper fixed inset-0 z-50 hidden items-end justify-center">
+        <div id="taskModalBackdrop" class="sheet-backdrop fixed inset-0 bg-slateforest/40 backdrop-blur-[2px] opacity-0"></div>
+        <div id="taskModalPanel" class="sheet-panel is-closed relative z-10 w-full max-w-md bg-ivory rounded-t-[26px] shadow-2xl border-t border-stone-200 max-h-[90dvh] flex flex-col">
+            <div class="sheet-handle w-full flex justify-center pt-3 pb-1">
+                <div class="w-10 h-1.5 rounded-full bg-stone-300"></div>
+            </div>
+
+            <div class="px-5 pt-3 lg:pt-5 pb-3 border-b border-stone-200/70 flex items-center justify-between">
+                <div>
+                    <h2 id="modalTitle" class="text-base font-bold text-slateforest">Додати справу</h2>
+                    <p id="modalSubtitle" class="text-xs font-medium text-stone-500 mt-0.5"></p>
+                </div>
+                <button id="closeTaskModalBtn" type="button" aria-label="Закрити"
+                    class="w-8 h-8 rounded-full bg-stone-200/70 hover:bg-stone-300/70 text-stone-600 flex items-center justify-center active:scale-90 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <!-- 1. Date selector (allows creating/moving across days right in modal) -->
+                <div class="grid grid-cols-1 gap-3">
+                    <div>
+                        <label for="taskInput" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">Назва справи або нотатка</label>
+                        <input id="taskInput" type="text" placeholder="Впишіть свою справу або оберіть нижче..."
+                            class="w-full bg-white border border-stone-200 rounded-2xl px-4 py-3 text-base sm:text-sm font-medium text-slateforest placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-sage/50 shadow-sm">
+                    </div>
+
+                    <div>
+                        <label for="taskDateSelect" class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-1.5">День</label>
+                        <select id="taskDateSelect"
+                            class="w-full bg-white border border-stone-200 rounded-2xl px-4 py-2.5 text-base sm:text-sm font-semibold text-slateforest focus:outline-none focus:ring-2 focus:ring-sage/50 shadow-sm">
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 2. Quick-Pick Regular Tasks -->
+                <div>
+                    <label class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Регулярні справи</label>
+                    <div id="quickPickContainer" class="flex flex-wrap gap-1.5"></div>
+                </div>
+
+                <!-- 3. Family Members Selection -->
+                <div>
+                    <label class="block text-xs font-semibold text-stone-500 uppercase tracking-wider mb-2">Для кого призначити</label>
+                    <div class="grid grid-cols-3 gap-2">
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="0" class="member-checkbox peer sr-only">
+                            <div class="py-2.5 px-3 rounded-xl border text-center text-sm font-semibold transition-all bg-[#E3EEF5] text-[#2B5470] border-[#B8D3E5] peer-checked:bg-[#2B5470] peer-checked:text-white peer-checked:border-[#2B5470] peer-checked:shadow-sm">
+                                Назар
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="1" class="member-checkbox peer sr-only">
+                            <div class="py-2.5 px-3 rounded-xl border text-center text-sm font-semibold transition-all bg-[#F9E8E5] text-[#9C443D] border-[#E7C0BA] peer-checked:bg-[#9C443D] peer-checked:text-white peer-checked:border-[#9C443D] peer-checked:shadow-sm">
+                                Жанна
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="checkbox" value="2" class="member-checkbox peer sr-only">
+                            <div class="py-2.5 px-3 rounded-xl border text-center text-sm font-semibold transition-all bg-[#E4F2EA] text-[#2F6649] border-[#B8DAC6] peer-checked:bg-[#2F6649] peer-checked:text-white peer-checked:border-[#2F6649] peer-checked:shadow-sm">
+                                Міша
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 4. All-Day Toggle + Custom Time & Duration -->
+                <div class="bg-white rounded-2xl border border-stone-200/80 p-3.5 space-y-3 shadow-sm">
+                    <label class="flex items-center justify-between gap-3 cursor-pointer">
+                        <div class="flex items-center gap-2">
+                            <span class="text-base leading-none">☀️</span>
+                            <div>
+                                <span class="block text-sm font-bold text-slateforest leading-tight">Цілий день</span>
+                                <span class="block text-[11px] text-stone-400">Закріпиться зверху дня без прив’язки до години</span>
+                            </div>
+                        </div>
+                        <input id="allDayToggle" type="checkbox" class="sr-only peer">
+                        <span class="w-11 h-6 bg-stone-200 rounded-full relative transition-colors peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow after:transition-transform peer-checked:after:translate-x-5 shrink-0"></span>
+                    </label>
+
+                    <!-- Time & Duration Controls (hidden when All-Day is ON) -->
+                    <div id="timeControlsWrap" class="pt-3 border-t border-stone-100 space-y-3">
+                        <!-- Custom Start / End Time -->
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="startTimeInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Початок</label>
+                                <input id="startTimeInput" type="time" step="60"
+                                    class="w-full bg-ivory border border-stone-200 rounded-xl px-3 py-2.5 text-base sm:text-sm font-bold text-slateforest tabular-nums focus:outline-none focus:ring-2 focus:ring-sage/50">
+                            </div>
+                            <div>
+                                <label for="endTimeInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Завершення</label>
+                                <input id="endTimeInput" type="time" step="60"
+                                    class="w-full bg-ivory border border-stone-200 rounded-xl px-3 py-2.5 text-base sm:text-sm font-bold text-slateforest tabular-nums focus:outline-none focus:ring-2 focus:ring-sage/50">
+                            </div>
+                        </div>
+
+                        <!-- Quick Duration Pills -->
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1.5">Швидка тривалість</label>
+                            <div id="durationPresetContainer" class="flex flex-wrap gap-1.5">
+                                <button type="button" data-mins="15" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">15 хв</button>
+                                <button type="button" data-mins="30" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">30 хв</button>
+                                <button type="button" data-mins="45" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">45 хв</button>
+                                <button type="button" data-mins="60" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">1 год</button>
+                                <button type="button" data-mins="90" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">1.5 год</button>
+                                <button type="button" data-mins="120" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">2 год</button>
+                                <button type="button" data-mins="180" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">3 год</button>
+                                <button type="button" data-mins="240" class="duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all">4 год</button>
+                            </div>
+                        </div>
+
+                        <!-- Custom Exact Duration (Hours + Minutes) -->
+                        <div class="grid grid-cols-2 gap-2.5 items-end">
+                            <div>
+                                <label for="durHoursInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Тривалість (год)</label>
+                                <input id="durHoursInput" type="number" min="0" max="23" inputmode="numeric"
+                                    class="w-full bg-ivory border border-stone-200 rounded-xl px-3 py-2 text-base sm:text-sm font-semibold text-slateforest tabular-nums focus:outline-none focus:ring-2 focus:ring-sage/50">
+                            </div>
+                            <div>
+                                <label for="durMinsInput" class="block text-[11px] font-bold uppercase tracking-wider text-stone-400 mb-1">Тривалість (хв)</label>
+                                <input id="durMinsInput" type="number" min="0" max="59" inputmode="numeric"
+                                    class="w-full bg-ivory border border-stone-200 rounded-xl px-3 py-2 text-base sm:text-sm font-semibold text-slateforest tabular-nums focus:outline-none focus:ring-2 focus:ring-sage/50">
+                            </div>
+                        </div>
+
+                        <!-- Live Summary Badge -->
+                        <div id="timeSummaryBadge" class="text-xs font-semibold px-3 py-2 rounded-xl bg-sage-light text-sage text-center tabular-nums">
+                            07:30 – 08:00 · 30 хв
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-stone-200/80 flex items-center gap-3 pb-safe lg:rounded-b-[24px]">
+                <button id="clearTaskBtn" type="button"
+                    class="px-5 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-sm active:scale-95 transition-all">
+                    Очистити
+                </button>
+                <button id="saveTaskBtn" type="button"
+                    class="flex-1 py-3.5 rounded-2xl bg-sage hover:bg-sage-dark text-white font-semibold text-sm shadow-md active:scale-95 transition-all">
+                    Зберегти
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SETTINGS & FAMILY SYNC -->
+    <div id="settingsModal" class="modal-wrapper fixed inset-0 z-50 hidden items-end justify-center">
+        <div id="settingsModalBackdrop" class="sheet-backdrop fixed inset-0 bg-slateforest/40 backdrop-blur-[2px] opacity-0"></div>
+        <div id="settingsModalPanel" class="sheet-panel is-closed relative z-10 w-full max-w-md bg-ivory rounded-t-[26px] shadow-2xl border-t border-stone-200 max-h-[90dvh] flex flex-col">
+            <div class="sheet-handle w-full flex justify-center pt-3 pb-1">
+                <div class="w-10 h-1.5 rounded-full bg-stone-300"></div>
+            </div>
+
+            <div class="px-5 pt-3 lg:pt-5 pb-3 border-b border-stone-200/70 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slateforest">Налаштування та синхронізація</h2>
+                    <p class="text-xs font-medium text-stone-500 mt-0.5">GitHub Pages, iOS, Android та комп’ютер</p>
+                </div>
+                <button id="closeSettingsModalBtn" type="button" aria-label="Закрити"
+                    class="w-8 h-8 rounded-full bg-stone-200/70 hover:bg-stone-300/70 text-stone-600 flex items-center justify-center active:scale-90 transition-all">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 flex-1 pb-safe">
+                <!-- Profile & In-App Notifications -->
+                <div class="bg-white p-4 rounded-ios border border-stone-200/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="text-sm font-bold text-slateforest">Мій профіль і сповіщення</h3>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">У програмі</span>
+                    </div>
+                    <p class="text-xs text-stone-500 leading-relaxed">
+                        Оберіть своє ім’я для цього пристрою — тоді рідні бачитимуть, хто саме додав, змінив або видалив справу.
+                    </p>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-my-profile="m0" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Назар</button>
+                        <button type="button" data-my-profile="m1" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Жанна</button>
+                        <button type="button" data-my-profile="m2" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Міша</button>
+                        <button type="button" data-my-profile="" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Інший</button>
+                    </div>
+                    <div class="pt-2 border-t border-stone-100 space-y-2.5">
+                        <label class="flex items-center justify-between gap-3 cursor-pointer">
+                            <span class="text-xs font-semibold text-slateforest">Спливаючі сповіщення про зміни</span>
+                            <input id="toggleBannerNotifInput" type="checkbox" class="sr-only peer">
+                            <span class="w-11 h-6 bg-stone-200 rounded-full relative transition-colors peer-checked:bg-sage after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow after:transition-transform peer-checked:after:translate-x-5 shrink-0"></span>
+                        </label>
+                        <label class="flex items-center justify-between gap-3 cursor-pointer">
+                            <span class="text-xs font-semibold text-slateforest">Тихий звуковий сигнал</span>
+                            <input id="toggleSoundNotifInput" type="checkbox" class="sr-only peer">
+                            <span class="w-11 h-6 bg-stone-200 rounded-full relative transition-colors peer-checked:bg-sage after:content-[''] after:top-0.5 after:left-0.5 after:w-5 after:h-5 after:bg-white after:rounded-full after:shadow after:transition-transform peer-checked:after:translate-x-5 shrink-0"></span>
+                        </label>
+                    </div>
+                    <button id="testNotifBtn" type="button"
+                        class="w-full py-2.5 rounded-xl bg-sage-light text-sage font-bold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
+                        🔔 Перевірити сповіщення
+                    </button>
+                </div>
+
+                <!-- Family Sync Code -->
+                <div class="bg-white p-4 rounded-ios border border-stone-200/80 shadow-sm space-y-3">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slateforest">Код сім’ї (Firebase)</h3>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-sage-light text-sage">Web + iOS + Android</span>
+                    </div>
+                    <p class="text-xs text-stone-500 leading-relaxed">
+                        Усі дані зберігаються у Firebase — зміни миттєво видно на комп’ютері, iPhone та Android.
+                    </p>
+                    <div class="flex gap-2">
+                        <input id="familyCodeInput" type="text" placeholder="family-2027"
+                            class="flex-1 bg-ivory border border-stone-200 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-semibold text-slateforest focus:outline-none focus:ring-2 focus:ring-sage/50">
+                        <button id="applyFamilyCodeBtn" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-sage text-white text-xs font-semibold active:scale-95 transition-transform">
+                            Змінити
+                        </button>
+                    </div>
+                    <button id="copyFamilyLinkBtn" type="button"
+                        class="w-full py-2.5 rounded-xl bg-sage-light text-sage font-semibold text-xs flex items-center justify-center gap-2 active:scale-95 transition-transform">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                        </svg>
+                        Скопіювати посилання для рідних
+                    </button>
+                </div>
+
+                <!-- Install on Devices & GitHub Pages Hosting -->
+                <div class="bg-white p-4 rounded-ios border border-stone-200/80 shadow-sm space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slateforest">Встановити на телефон або ПК</h3>
+                        <span id="alreadyInstalledNote" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">Встановлено ✓</span>
+                    </div>
+                    <button id="androidInstallBtn" type="button"
+                        class="hidden w-full py-2.5 rounded-xl bg-sage text-white text-xs font-bold items-center justify-center gap-2 shadow-sm active:scale-95 transition-transform">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        Встановити додаток (Android / Chrome)
+                    </button>
+                    <div class="space-y-1.5 text-xs text-stone-600 leading-relaxed bg-ivory rounded-xl p-3 border border-stone-200/60">
+                        <p><strong class="text-slateforest">iPhone (Safari):</strong> <strong>≡</strong> або <strong>↑ «Поділитися»</strong> → <strong>«На початковий екран»</strong> → <strong>«Додати»</strong>.</p>
+                        <p><strong class="text-slateforest">Android (Chrome):</strong> <strong>⋮</strong> → <strong>«Додати на головний екран»</strong> або <strong>«Встановити додаток»</strong>.</p>
+                        <p><strong class="text-slateforest">Комп’ютер:</strong> працює як повноцінний широкоекранний сайт без реклами та лімітів (ідеально для <strong>GitHub Pages</strong>, Cloudflare Pages або Firebase Hosting).</p>
+                    </div>
+                </div>
+
+                <!-- Custom Regular Tasks -->
+                <div class="bg-white p-4 rounded-ios border border-stone-200/80 shadow-sm space-y-3">
+                    <h3 class="text-sm font-bold text-slateforest">Власні регулярні справи</h3>
+                    <div class="flex gap-2">
+                        <input id="newCustomTaskInput" type="text" placeholder="Наприклад: Тренування"
+                            class="flex-1 bg-ivory border border-stone-200 rounded-xl px-3.5 py-2.5 text-base sm:text-sm font-medium text-slateforest focus:outline-none focus:ring-2 focus:ring-sage/50">
+                        <button id="addCustomTaskBtn" type="button"
+                            class="px-4 py-2.5 rounded-xl bg-slateforest text-white text-xs font-semibold active:scale-95 transition-transform">
+                            Додати
+                        </button>
+                    </div>
+                    <div id="customTasksList" class="space-y-1.5 pt-1"></div>
+                </div>
+
+                <!-- App Icon Download -->
+                <div class="bg-white p-4 rounded-ios border border-stone-200/80 shadow-sm space-y-3">
+                    <h3 class="text-sm font-bold text-slateforest">Іконка для GitHub Pages, iOS і Android</h3>
+                    <div class="flex items-center gap-3.5">
+                        <canvas id="iconPreviewCanvas" width="180" height="180"
+                            class="w-16 h-16 rounded-[14px] shadow-md border border-stone-200/60 shrink-0"></canvas>
+                        <p class="text-xs text-stone-500 leading-relaxed">
+                            Завантажте <strong class="text-slateforest">apple-touch-icon.png</strong> (і за бажанням <strong class="text-slateforest">icon-512.png</strong>) у ту саму папку GitHub Pages поруч із <strong class="text-slateforest">index.html</strong>.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button id="downloadIconBtn" type="button"
+                            class="w-full py-2.5 px-3 rounded-xl bg-sage-light text-sage font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
+                            apple-touch-icon (iOS)
+                        </button>
+                        <button id="downloadAndroidIconBtn" type="button"
+                            class="w-full py-2.5 px-3 rounded-xl bg-stone-100 text-slateforest font-semibold text-xs flex items-center justify-center gap-1.5 active:scale-95 transition-transform">
+                            icon-512.png (Android)
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: ACTIVITY LOG -->
+    <div id="activityModal" class="modal-wrapper fixed inset-0 z-50 hidden items-end justify-center">
+        <div id="activityModalBackdrop" class="sheet-backdrop fixed inset-0 bg-slateforest/40 backdrop-blur-[2px] opacity-0"></div>
+        <div id="activityModalPanel" class="sheet-panel is-closed relative z-10 w-full max-w-md bg-ivory rounded-t-[26px] shadow-2xl border-t border-stone-200 max-h-[88dvh] flex flex-col">
+            <div class="sheet-handle w-full flex justify-center pt-3 pb-1">
+                <div class="w-10 h-1.5 rounded-full bg-stone-300"></div>
+            </div>
+            <div class="px-5 pt-3 lg:pt-5 pb-3 border-b border-stone-200/70 flex items-center justify-between">
+                <div>
+                    <h2 class="text-base font-bold text-slateforest">Історія змін</h2>
+                    <p class="text-xs font-medium text-stone-500 mt-0.5">Хто, що і коли змінив у планері</p>
+                </div>
+                <button id="closeActivityModalBtn" type="button" aria-label="Закрити"
+                    class="w-8 h-8 rounded-full bg-stone-200/70 text-stone-600 flex items-center justify-center active:scale-90 transition-transform">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="p-4 overflow-y-auto space-y-3 flex-1">
+                <div class="bg-white p-3 rounded-ios border border-stone-200/80 shadow-sm space-y-2">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-stone-400">Це пристрій:</p>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        <button type="button" data-my-profile="m0" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Назар</button>
+                        <button type="button" data-my-profile="m1" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Жанна</button>
+                        <button type="button" data-my-profile="m2" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Міша</button>
+                        <button type="button" data-my-profile="" class="profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all">Інший</button>
+                    </div>
+                </div>
+                <div id="activityListContainer" class="space-y-2"></div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-stone-200/80 flex items-center gap-2.5 pb-safe lg:rounded-b-[24px]">
+                <button id="openClearActivityBtn" type="button"
+                    class="px-4 py-3 rounded-2xl bg-rose-50 text-rose-700 font-semibold text-xs active:scale-95 transition-transform">
+                    Очистити
+                </button>
+                <button id="doneActivityBtn" type="button"
+                    class="flex-1 py-3 rounded-2xl bg-sage text-white font-semibold text-sm shadow-sm active:scale-95 transition-transform">
+                    Готово
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRM DIALOG -->
+    <div id="confirmModal" class="fixed inset-0 z-[65] hidden items-center justify-center p-4">
+        <div id="confirmModalBackdrop" class="fixed inset-0 bg-slateforest/50 backdrop-blur-[2px]"></div>
+        <div class="relative z-10 w-full max-w-xs bg-white rounded-[24px] p-5 shadow-2xl border border-stone-200 text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            <div>
+                <h3 id="confirmTitle" class="text-base font-bold text-slateforest">Підтвердіть дію</h3>
+                <p id="confirmMessage" class="text-xs text-stone-500 mt-1 leading-relaxed"></p>
+            </div>
+            <div class="flex gap-2">
+                <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-stone-100 text-slateforest text-xs font-semibold active:scale-95 transition-transform">Скасувати</button>
+                <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold shadow-sm active:scale-95 transition-transform">Підтвердити</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+        <div id="toastInner" class="bg-slateforest text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg whitespace-nowrap">
+            Повідомлення
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION SCRIPT -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot, deleteField } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // ==========================================
+        // 1. CONSTANTS & CALENDAR DATA (54 WEEKS)
+        // ==========================================
+        const MEMBERS = ['Назар', 'Жанна', 'Міша'];
+        const MEMBER_STYLES = [
+            {
+                idle: 'bg-[#E3EEF5] text-[#2B5470] border-[#B8D3E5]',
+                active: 'bg-[#2B5470] text-white border-[#2B5470] shadow-sm',
+                badge: 'bg-[#E3EEF5] text-[#2B5470] border border-[#B8D3E5]'
+            },
+            {
+                idle: 'bg-[#F9E8E5] text-[#9C443D] border-[#E7C0BA]',
+                active: 'bg-[#9C443D] text-white border-[#9C443D] shadow-sm',
+                badge: 'bg-[#F9E8E5] text-[#9C443D] border border-[#E7C0BA]'
+            },
+            {
+                idle: 'bg-[#E4F2EA] text-[#2F6649] border-[#B8DAC6]',
+                active: 'bg-[#2F6649] text-white border-[#2F6649] shadow-sm',
+                badge: 'bg-[#E4F2EA] text-[#2F6649] border border-[#B8DAC6]'
+            }
+        ];
+        const DAY_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
+        const DAY_FULL = ['Понеділок', 'Вівторок', 'Середа', 'Четвер', 'П’ятниця', 'Субота', 'Неділя'];
+        const MONTHS_GEN = ['січня', 'лютого', 'березня', 'квітня', 'травня', 'червня', 'липня', 'серпня', 'вересня', 'жовтня', 'листопада', 'грудня'];
+        const MAX_ACTIVITY_LOG = 40;
+        const GRID_START_MIN = 7 * 60 + 30;  // 07:30
+        const GRID_END_MIN = 21 * 60 + 30;   // 21:30
+
+        const OWNER_META = {
+            m0: { name: 'Назар', short: 'Н', female: false, chip: 'bg-[#E3EEF5] text-[#2B5470] border-[#B8D3E5]', active: 'bg-[#2B5470] text-white border-[#2B5470]' },
+            m1: { name: 'Жанна', short: 'Ж', female: true,  chip: 'bg-[#F9E8E5] text-[#9C443D] border-[#E7C0BA]', active: 'bg-[#9C443D] text-white border-[#9C443D]' },
+            m2: { name: 'Міша',  short: 'М', female: false, chip: 'bg-[#E4F2EA] text-[#2F6649] border-[#B8DAC6]', active: 'bg-[#2F6649] text-white border-[#2F6649]' }
+        };
+
+        const DEFAULT_TASKS = [
+            'Зібрання серед тижня',
+            'Зібрання на вихідні',
+            'Проповідування',
+            'Сімейне вивчення',
+            'Особисте вивчення',
+            'Робота',
+            'Лікар',
+            'Покупки',
+            'Прибирання',
+            'Відпочинок'
+        ];
+
+        const COLOR_PALETTE = [
+            { bg: 'bg-[#E5F0EC]', border: 'border-[#BDD5CC]', text: 'text-[#254A3E]' },
+            { bg: 'bg-[#E3EEF5]', border: 'border-[#BCD4E6]', text: 'text-[#264D69]' },
+            { bg: 'bg-[#FBF1DF]', border: 'border-[#E9D3AA]', text: 'text-[#7A5418]' },
+            { bg: 'bg-[#EFE9F6]', border: 'border-[#D4C6E6]', text: 'text-[#4F366E]' },
+            { bg: 'bg-[#F9E8E5]', border: 'border-[#E6C0BA]', text: 'text-[#8C3D36]' },
+            { bg: 'bg-[#E5F2F2]', border: 'border-[#BBD8D8]', text: 'text-[#215252]' },
+            { bg: 'bg-[#F4EEE4]', border: 'border-[#DDD1BC]', text: 'text-[#5C4A2F]' },
+            { bg: 'bg-[#EAF3E4]', border: 'border-[#C5DCBA]', text: 'text-[#315826]' },
+            { bg: 'bg-[#F0EFEA]', border: 'border-[#D4D2C9]', text: 'text-[#3E453F]' },
+            { bg: 'bg-[#FCECE3]', border: 'border-[#ECCAB6]', text: 'text-[#874323]' }
+        ];
+
+        // 28 half-hour slots: 07:30–21:30
+        const TIME_SLOTS = [];
+        for (let mins = GRID_START_MIN; mins < GRID_END_MIN; mins += 30) {
+            const h1 = Math.floor(mins / 60);
+            const m1 = mins % 60;
+            const h2 = Math.floor((mins + 30) / 60);
+            const m2 = (mins + 30) % 60;
+            TIME_SLOTS.push({
+                startMin: mins,
+                endMin: mins + 30,
+                start: `${String(h1).padStart(2, '0')}:${String(m1).padStart(2, '0')}`,
+                end: `${String(h2).padStart(2, '0')}:${String(m2).padStart(2, '0')}`,
+                shortStart: `${h1}:${String(m1).padStart(2, '0')}`,
+                shortEnd: `${h2}:${String(m2).padStart(2, '0')}`
+            });
+        }
+
+        function generateWeeks2027() {
+            const weeks = [];
+            const start = new Date(2026, 11, 21); // Mon Dec 21, 2026
+            const pad = (n) => String(n).padStart(2, '0');
+            for (let w = 0; w < 54; w++) {
+                const days = [];
+                for (let d = 0; d < 7; d++) {
+                    const dt = new Date(start.getFullYear(), start.getMonth(), start.getDate() + w * 7 + d);
+                    const y = dt.getFullYear();
+                    const m = dt.getMonth() + 1;
+                    const day = dt.getDate();
+                    days.push({
+                        year: y,
+                        dateStr: `${y}-${pad(m)}-${pad(day)}`,
+                        dayNum: pad(day),
+                        monthNum: pad(m),
+                        shortDate: `${pad(day)}.${pad(m)}`,
+                        fullDateText: `${day} ${MONTHS_GEN[dt.getMonth()]} ${y}`,
+                        dayOfWeekIdx: d
+                    });
+                }
+                const startY = days[0].year;
+                const endY = days[6].year;
+                const yearSuffix = (startY !== 2027 || endY !== 2027) ? `.${String(endY).slice(-2)}` : '';
+                weeks.push({
+                    index: w,
+                    label: `Тиждень ${w + 1}: ${days[0].shortDate}–${days[6].shortDate}${yearSuffix}`,
+                    shortRange: `${days[0].shortDate}–${days[6].shortDate}${yearSuffix}`,
+                    days
+                });
+            }
+            return weeks;
+        }
+        const WEEKS_2027 = generateWeeks2027();
+
+        function findInitialWeekAndDay() {
+            const dt = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const todayIso = `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+            for (let w = 0; w < WEEKS_2027.length; w++) {
+                const dIdx = WEEKS_2027[w].days.findIndex((d) => d.dateStr === todayIso);
+                if (dIdx !== -1) return { weekIdx: w, dayIdx: dIdx };
+            }
+            if (todayIso < WEEKS_2027[0].days[0].dateStr) return { weekIdx: 0, dayIdx: 0 };
+            return { weekIdx: WEEKS_2027.length - 1, dayIdx: 6 };
+        }
+
+        function getOrCreateDeviceId() {
+            const key = 'planer2027_device_id';
+            try {
+                let id = localStorage.getItem(key);
+                if (!id) {
+                    id = `dev_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch (e) {
+                return `dev_${Math.random().toString(36).slice(2, 10)}`;
+            }
+        }
+        const DEVICE_ID = getOrCreateDeviceId();
+
+        const PREFS_KEY = 'planer2027_prefs';
+        function loadLocalPrefs() {
+            try {
+                const raw = localStorage.getItem(PREFS_KEY);
+                return raw ? JSON.parse(raw) : {};
+            } catch (e) { return {}; }
+        }
+        function saveLocalPrefs() {
+            try {
+                localStorage.setItem(PREFS_KEY, JSON.stringify({
+                    myProfile: state.myProfile,
+                    notifBannerEnabled: state.notifBannerEnabled,
+                    notifSoundEnabled: state.notifSoundEnabled,
+                    lastSeenActivityTs: state.lastSeenActivityTs
+                }));
+            } catch (e) {}
+        }
+
+        // ==========================================
+        // 2. TIME HELPERS (CUSTOM HOURS, DURATION, ALL-DAY)
+        // ==========================================
+        function timeStrToMins(str) {
+            if (!str || typeof str !== 'string') return 0;
+            const m = str.match(/^(\d{1,2}):(\d{2})$/);
+            if (!m) return 0;
+            return Math.min(1439, Math.max(0, Number(m[1]) * 60 + Number(m[2])));
+        }
+
+        function minsToTimeStr(mins) {
+            const clamped = Math.min(1439, Math.max(0, Math.round(mins)));
+            const h = Math.floor(clamped / 60);
+            const m = clamped % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+        }
+
+        function formatDurationLabel(totalMins) {
+            const m = Math.max(0, Math.round(totalMins));
+            const h = Math.floor(m / 60);
+            const rem = m % 60;
+            if (h > 0 && rem > 0) return `${h} год ${rem} хв`;
+            if (h > 0) return `${h} год`;
+            return `${rem} хв`;
+        }
+
+        // ==========================================
+        // 3. APPLICATION STATE
+        // ==========================================
+        const urlParams = new URLSearchParams(window.location.search);
+        const initialFamilyCode = (urlParams.get('family') || 'family-2027').trim().replace(/[^a-zA-Z0-9_-]/g, '') || 'family-2027';
+        const initialPos = findInitialWeekAndDay();
+        const savedPrefs = loadLocalPrefs();
+        const hasStoredLastSeen = typeof savedPrefs.lastSeenActivityTs === 'number' && savedPrefs.lastSeenActivityTs > 0;
+
+        const state = {
+            mode: 'day', // 'day' | 'week'
+            weekIdx: initialPos.weekIdx,
+            dayIdx: initialPos.dayIdx,
+            selectedMemberFilter: null,
+            familyCode: initialFamilyCode,
+            events: {},        // legacy 30-min slot map: "YYYY-MM-DD_m_s": "Task"
+            customEvents: {},  // new custom-time & all-day events: { id: { id, dateStr, memberIdx, title, allDay, startTime, endTime, durationMins, updatedAt } }
+            customTasks: [],
+            activityLog: [],
+            myProfile: savedPrefs.myProfile || '',
+            notifBannerEnabled: savedPrefs.notifBannerEnabled !== false,
+            notifSoundEnabled: savedPrefs.notifSoundEnabled !== false,
+            lastSeenActivityTs: hasStoredLastSeen ? savedPrefs.lastSeenActivityTs : 0,
+            lastSeenInitialized: hasStoredLastSeen,
+            isInitialRoomLoad: true,
+            seenActivityIds: new Set(),
+            confirmAction: null,
+            editing: {
+                kind: 'new', // 'new' | 'custom' | 'legacy'
+                eventId: null,
+                origMemberIdx: null,
+                dateStr: '',
+                legacyRef: null, // { dateStr, memberIdx, startSlot, endSlot }
+                allDay: false,
+                startTime: '09:00',
+                endTime: '10:00',
+                durationMins: 60
+            }
+        };
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeSnapshot = null;
+        let deferredInstallPrompt = null;
+
+        // ==========================================
+        // 4. UTILITIES, AUDIO & NOTIFICATIONS
+        // ==========================================
+        function getTaskStyle(taskName) {
+            if (!taskName) return COLOR_PALETTE[8];
+            const idx = DEFAULT_TASKS.indexOf(taskName);
+            if (idx !== -1) return COLOR_PALETTE[idx % COLOR_PALETTE.length];
+            const customIdx = state.customTasks.indexOf(taskName);
+            if (customIdx !== -1) return COLOR_PALETTE[(customIdx + 3) % COLOR_PALETTE.length];
+            let hash = 0;
+            for (let i = 0; i < taskName.length; i++) {
+                hash = taskName.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            return COLOR_PALETTE[Math.abs(hash) % COLOR_PALETTE.length];
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastInner').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-3');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-3');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2400);
+        }
+
+        function copyTextFallback(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Скопійовано в буфер обміну');
+            } catch (err) {
+                showToast('Не вдалося скопіювати');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyText(text) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast('Скопійовано в буфер обміну'))
+                    .catch(() => copyTextFallback(text));
+            } else {
+                copyTextFallback(text);
+            }
+        }
+
+        function updateSyncUI(status, text) {
+            document.querySelectorAll('[data-sync-dot]').forEach((dot) => {
+                dot.className = 'w-2 h-2 rounded-full transition-colors shrink-0 ' + (
+                    status === 'online' ? 'bg-emerald-500' :
+                    status === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-stone-400'
+                );
+            });
+            document.querySelectorAll('[data-sync-text]').forEach((label) => {
+                label.textContent = text;
+            });
+        }
+
+        function hapticTap() {
+            try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+        }
+
+        let audioCtx = null;
+        function unlockAudioContext() {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+            } catch (e) {}
+        }
+
+        function playNotifChime() {
+            if (!state.notifSoundEnabled) return;
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                if (!audioCtx) audioCtx = new AudioCtx();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                const now = audioCtx.currentTime;
+                [880, 1174.66].forEach((freq, i) => {
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, now + i * 0.11);
+                    gain.gain.setValueAtTime(0.001, now + i * 0.11);
+                    gain.gain.exponentialRampToValueAtTime(0.09, now + i * 0.11 + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + i * 0.11 + 0.28);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    osc.start(now + i * 0.11);
+                    osc.stop(now + i * 0.11 + 0.3);
+                });
+            } catch (e) {}
+        }
+
+        function getDateMeta(dateStr) {
+            if (!dateStr) return null;
+            for (let w = 0; w < WEEKS_2027.length; w++) {
+                const dIdx = WEEKS_2027[w].days.findIndex((d) => d.dateStr === dateStr);
+                if (dIdx !== -1) {
+                    const d = WEEKS_2027[w].days[dIdx];
+                    return { weekIdx: w, dayIdx: dIdx, shortDate: d.shortDate, dayShort: DAY_SHORT[dIdx] };
+                }
+            }
+            return null;
+        }
+
+        function formatRelativeTime(ts) {
+            if (!ts) return '';
+            const pad = (n) => String(n).padStart(2, '0');
+            const diffSec = Math.floor((Date.now() - ts) / 1000);
+            if (diffSec < 45) return 'щойно';
+            const diffMin = Math.floor(diffSec / 60);
+            if (diffMin < 60) return `${diffMin} хв тому`;
+            const dt = new Date(ts);
+            const now = new Date();
+            const hm = `${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+            if (dt.toDateString() === now.toDateString()) return `Сьогодні, ${hm}`;
+            const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+            if (dt.toDateString() === yest.toDateString()) return `Вчора, ${hm}`;
+            return `${pad(dt.getDate())}.${pad(dt.getMonth() + 1)}, ${hm}`;
+        }
+
+        function formatActivityMessage(entry) {
+            const actorMeta = entry.actorId && OWNER_META[entry.actorId] ? OWNER_META[entry.actorId] : null;
+            const actor = actorMeta ? actorMeta.name : 'Хтось';
+            const f = Boolean(actorMeta && actorMeta.female);
+            const item = entry.text ? `«${entry.text}»` : '';
+            switch (entry.type) {
+                case 'added':            return `${actor} ${f ? 'додала' : 'додав'}: ${item}`;
+                case 'edited':           return `${actor} ${f ? 'змінила' : 'змінив'}: ${item}`;
+                case 'deleted':          return `${actor} ${f ? 'видалила' : 'видалив'}: ${item}`;
+                case 'template_added':   return `${actor} ${f ? 'додала' : 'додав'} справу в список: ${item}`;
+                case 'template_deleted': return `${actor} ${f ? 'видалила' : 'видалив'} зі списку справ: ${item}`;
+                default:                 return `${actor} ${f ? 'оновила' : 'оновив'} планер`;
+            }
+        }
+
+        function formatActivityMetaLine(entry) {
+            const parts = [];
+            if (entry.dayLabel) parts.push(entry.dayLabel);
+            if (entry.timeRange) parts.push(entry.timeRange);
+            if (entry.memberNames) parts.push(entry.memberNames);
+            const when = formatRelativeTime(entry.ts);
+            if (when) parts.push(when);
+            return parts.join(' · ');
+        }
+
+        function getActivityIcon(type) {
+            switch (type) {
+                case 'added':            return '➕';
+                case 'edited':           return '✏️';
+                case 'deleted':          return '🗑️';
+                case 'template_added':   return '⭐';
+                case 'template_deleted': return '✖️';
+                default:                 return '🔔';
+            }
+        }
+
+        function pushLocalActivity(logMeta) {
+            const dateMeta = getDateMeta(logMeta.dateStr);
+            const entry = {
+                id: `${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`,
+                ts: Date.now(),
+                deviceId: DEVICE_ID,
+                actorId: state.myProfile || '',
+                type: logMeta.type,
+                text: String(logMeta.text || '').trim().slice(0, 90),
+                dateStr: logMeta.dateStr || '',
+                slotIdx: typeof logMeta.slotIdx === 'number' ? logMeta.slotIdx : null,
+                allDay: Boolean(logMeta.allDay),
+                dayLabel: dateMeta ? `${dateMeta.dayShort}, ${dateMeta.shortDate}` : '',
+                timeRange: String(logMeta.timeRange || '').trim().slice(0, 28),
+                memberNames: String(logMeta.memberNames || '').trim().slice(0, 40)
+            };
+            state.seenActivityIds.add(entry.id);
+            state.activityLog = [entry, ...state.activityLog].slice(0, MAX_ACTIVITY_LOG);
+            return entry;
+        }
+
+        function getUnreadActivityCount() {
+            return state.activityLog.filter(
+                (ev) => ev && ev.deviceId !== DEVICE_ID && (ev.ts || 0) > state.lastSeenActivityTs
+            ).length;
+        }
+
+        function updateActivityBadge(animate = false) {
+            const count = getUnreadActivityCount();
+            document.querySelectorAll('[data-activity-badge]').forEach((badge) => {
+                if (count > 0) {
+                    badge.textContent = count > 9 ? '9+' : String(count);
+                    badge.style.display = 'flex';
+                    if (animate) {
+                        badge.classList.remove('badge-pop');
+                        void badge.offsetWidth;
+                        badge.classList.add('badge-pop');
+                    }
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        }
+
+        function markActivityAsRead() {
+            const maxTs = state.activityLog.reduce((m, ev) => Math.max(m, ev?.ts || 0), Date.now());
+            state.lastSeenActivityTs = maxTs;
+            state.lastSeenInitialized = true;
+            saveLocalPrefs();
+            updateActivityBadge(false);
+        }
+
+        let liveAlertTimer = null;
+        let currentLiveAlertTarget = null;
+        function hideLiveAlertBanner() {
+            const banner = document.getElementById('liveAlertBanner');
+            if (!banner) return;
+            banner.classList.add('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+            banner.classList.remove('translate-y-0', 'opacity-100', 'pointer-events-auto');
+        }
+
+        function showLiveAlertBanner(entry, batchCount = 1) {
+            const banner = document.getElementById('liveAlertBanner');
+            if (!banner || !entry) return;
+            const avatar = document.getElementById('liveAlertAvatar');
+            const extraBadge = document.getElementById('liveAlertExtraCount');
+            const meta = entry.actorId && OWNER_META[entry.actorId] ? OWNER_META[entry.actorId] : null;
+            if (meta) {
+                avatar.textContent = meta.short;
+                avatar.className = `w-9 h-9 rounded-xl font-extrabold text-sm flex items-center justify-center shrink-0 border ${meta.chip}`;
+            } else {
+                avatar.textContent = getActivityIcon(entry.type);
+                avatar.className = 'w-9 h-9 rounded-xl bg-sage-light text-sage font-extrabold text-base flex items-center justify-center shrink-0';
+            }
+            if (batchCount > 1) {
+                extraBadge.textContent = `+${batchCount - 1}`;
+                extraBadge.style.display = 'inline-flex';
+            } else {
+                extraBadge.style.display = 'none';
+            }
+            document.getElementById('liveAlertText').textContent = formatActivityMessage(entry);
+            document.getElementById('liveAlertMeta').textContent = formatActivityMetaLine(entry);
+            currentLiveAlertTarget = entry.dateStr ? { dateStr: entry.dateStr, slotIdx: entry.slotIdx, allDay: entry.allDay } : null;
+
+            banner.classList.remove('-translate-y-[140%]', 'opacity-0', 'pointer-events-none');
+            banner.classList.add('translate-y-0', 'opacity-100', 'pointer-events-auto');
+            hapticTap();
+            playNotifChime();
+            clearTimeout(liveAlertTimer);
+            liveAlertTimer = setTimeout(hideLiveAlertBanner, 4800);
+        }
+
+        function updateProfileUI() {
+            document.querySelectorAll('.profile-btn').forEach((btn) => {
+                const val = btn.dataset.myProfile;
+                const active = val === state.myProfile;
+                if (!val) {
+                    btn.className = active
+                        ? 'profile-btn py-2 px-1.5 rounded-xl border text-xs font-bold transition-all bg-sage text-white border-sage shadow-sm'
+                        : 'profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all bg-stone-50 text-stone-600 border-stone-200';
+                } else {
+                    const meta = OWNER_META[val];
+                    btn.className = active
+                        ? `profile-btn py-2 px-1.5 rounded-xl border text-xs font-bold transition-all shadow-sm ${meta.active}`
+                        : `profile-btn py-2 px-1.5 rounded-xl border text-xs font-semibold transition-all ${meta.chip}`;
+                }
+            });
+            const bannerToggle = document.getElementById('toggleBannerNotifInput');
+            if (bannerToggle) bannerToggle.checked = state.notifBannerEnabled;
+            const soundToggle = document.getElementById('toggleSoundNotifInput');
+            if (soundToggle) soundToggle.checked = state.notifSoundEnabled;
+        }
+
+        function jumpToActivityTarget(dateStr, slotIdx, allDay = false) {
+            const meta = getDateMeta(dateStr);
+            if (!meta) return;
+            state.weekIdx = meta.weekIdx;
+            state.dayIdx = meta.dayIdx;
+            state.selectedMemberFilter = null;
+            switchMode('day');
+            requestAnimationFrame(() => {
+                const el = allDay
+                    ? document.getElementById('allDayRowContainer')
+                    : (typeof slotIdx === 'number' && !Number.isNaN(slotIdx)
+                        ? document.querySelector(`#dayGrid [data-slot-idx="${slotIdx}"]`)
+                        : null);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.classList.remove('row-flash');
+                    void el.offsetWidth;
+                    el.classList.add('row-flash');
+                }
+            });
+        }
+
+        // ==========================================
+        // 5. FIREBASE SYNC (LEGACY + CUSTOM + ALL-DAY)
+        // ==========================================
+        const USER_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCnthdgJtjM5AAHljefR_fcFEl3EEDE1L8",
+            authDomain: "planer-2027-db3b2.firebaseapp.com",
+            projectId: "planer-2027-db3b2",
+            storageBucket: "planer-2027-db3b2.firebasestorage.app",
+            messagingSenderId: "607532777756",
+            appId: "1:607532777756:web:b7cec701c3982e5c5c3ad9",
+            measurementId: "G-C8LW4WVTTM"
+        };
+
+        function getFamilyDocRef(code) {
+            const appId = typeof __app_id !== 'undefined' ? __app_id : 'planer-2027';
+            return doc(db, 'artifacts', appId, 'public', 'data', 'family_planners', code);
+        }
+
+        function loadLocalBackup(code) {
+            try {
+                const raw = localStorage.getItem(`planer2027_${code}`);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state.events = parsed.events || {};
+                    state.customEvents = parsed.customEvents || {};
+                    state.customTasks = Array.isArray(parsed.customTasks) ? parsed.customTasks : [];
+                    if (Array.isArray(parsed.activityLog)) state.activityLog = parsed.activityLog;
+                }
+            } catch (e) {
+                console.warn('Local backup read error:', e);
+            }
+        }
+
+        function saveLocalBackup(code) {
+            try {
+                localStorage.setItem(`planer2027_${code}`, JSON.stringify({
+                    events: state.events,
+                    customEvents: state.customEvents,
+                    customTasks: state.customTasks,
+                    activityLog: state.activityLog
+                }));
+            } catch (e) {
+                console.warn('Local backup write error:', e);
+            }
+        }
+
+        async function initFirebase() {
+            try {
+                updateSyncUI('connecting', 'Синхронізація...');
+                const useEnvConfig = typeof __firebase_config !== 'undefined' && __firebase_config;
+                const firebaseConfig = useEnvConfig ? JSON.parse(__firebase_config) : USER_FIREBASE_CONFIG;
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                if (useEnvConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                currentUser = auth.currentUser;
+                subscribeToFamilyRoom(state.familyCode);
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateSyncUI('offline', 'Офлайн-режим');
+            }
+        }
+
+        function subscribeToFamilyRoom(code) {
+            if (unsubscribeSnapshot) {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+            state.events = {};
+            state.customEvents = {};
+            state.customTasks = [];
+            state.activityLog = [];
+            state.isInitialRoomLoad = true;
+            state.seenActivityIds = new Set();
+            loadLocalBackup(code);
+            renderAll();
+
+            if (!db || !currentUser) {
+                updateSyncUI('offline', 'Офлайн-режим');
+                return;
+            }
+
+            updateSyncUI('connecting', 'Синхронізація...');
+            unsubscribeSnapshot = onSnapshot(getFamilyDocRef(code), (snap) => {
+                if (snap.exists()) {
+                    const data = snap.data();
+                    state.events = data.events || {};
+                    state.customEvents = (data.customEvents && typeof data.customEvents === 'object') ? data.customEvents : {};
+                    state.customTasks = Array.isArray(data.customTasks) ? data.customTasks : [];
+
+                    const incomingLog = Array.isArray(data.activityLog) ? data.activityLog : [];
+                    if (state.isInitialRoomLoad) {
+                        incomingLog.forEach((ev) => { if (ev && ev.id) state.seenActivityIds.add(ev.id); });
+                        if (!state.lastSeenInitialized) {
+                            const maxTs = incomingLog.reduce((m, ev) => Math.max(m, ev?.ts || 0), 0);
+                            state.lastSeenActivityTs = maxTs;
+                            state.lastSeenInitialized = true;
+                            saveLocalPrefs();
+                        }
+                        state.isInitialRoomLoad = false;
+                    } else {
+                        const freshFromOthers = incomingLog
+                            .filter((ev) => ev && ev.id && !state.seenActivityIds.has(ev.id) && ev.deviceId !== DEVICE_ID)
+                            .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+                        incomingLog.forEach((ev) => { if (ev && ev.id) state.seenActivityIds.add(ev.id); });
+                        if (freshFromOthers.length > 0 && state.notifBannerEnabled) {
+                            showLiveAlertBanner(freshFromOthers[0], freshFromOthers.length);
+                        }
+                        state.activityLog = incomingLog;
+                        if (freshFromOthers.length > 0) updateActivityBadge(true);
+                    }
+                    state.activityLog = incomingLog;
+                    saveLocalBackup(code);
+                } else {
+                    state.events = {};
+                    state.customEvents = {};
+                    state.customTasks = [];
+                    state.activityLog = [];
+                    state.isInitialRoomLoad = false;
+                }
+                updateSyncUI('online', 'Синхронізовано');
+                renderAll();
+                const actModal = document.getElementById('activityModal');
+                if (actModal && !actModal.classList.contains('hidden')) renderActivityList();
+            }, (err) => {
+                console.error('Firestore snapshot error:', err);
+                updateSyncUI('offline', 'Локальний режим');
+            });
+        }
+
+        async function persistPlannerPatch({ legacyUpdates = {}, customUpdates = {}, logMeta = null }) {
+            const payload = {};
+            const legacyKeys = Object.keys(legacyUpdates);
+            if (legacyKeys.length > 0) {
+                const fsEvents = {};
+                legacyKeys.forEach((k) => {
+                    const val = legacyUpdates[k];
+                    if (val === null || val === '') {
+                        delete state.events[k];
+                        fsEvents[k] = deleteField();
+                    } else {
+                        state.events[k] = val;
+                        fsEvents[k] = val;
+                    }
+                });
+                payload.events = fsEvents;
+            }
+            const customKeys = Object.keys(customUpdates);
+            if (customKeys.length > 0) {
+                const fsCustom = {};
+                customKeys.forEach((id) => {
+                    const val = customUpdates[id];
+                    if (val === null) {
+                        delete state.customEvents[id];
+                        fsCustom[id] = deleteField();
+                    } else {
+                        state.customEvents[id] = val;
+                        fsCustom[id] = val;
+                    }
+                });
+                payload.customEvents = fsCustom;
+            }
+            if (logMeta && logMeta.type) {
+                pushLocalActivity(logMeta);
+                payload.activityLog = state.activityLog;
+            }
+            saveLocalBackup(state.familyCode);
+            renderAll();
+
+            if (!db || !currentUser || Object.keys(payload).length === 0) return;
+            try {
+                await setDoc(getFamilyDocRef(state.familyCode), payload, { merge: true });
+            } catch (err) {
+                console.error('Save planner patch error:', err);
+                showToast('Збережено локально (немає зв’язку)');
+            }
+        }
+
+        async function persistCustomTasks(logMeta = null) {
+            if (logMeta && logMeta.type) pushLocalActivity(logMeta);
+            saveLocalBackup(state.familyCode);
+            renderCustomTasksList();
+            updateActivityBadge(false);
+            if (!db || !currentUser) return;
+            try {
+                const payload = { customTasks: state.customTasks };
+                if (logMeta && logMeta.type) payload.activityLog = state.activityLog;
+                await setDoc(getFamilyDocRef(state.familyCode), payload, { merge: true });
+            } catch (err) {
+                console.error('Save custom tasks error:', err);
+                showToast('Збережено локально');
+            }
+        }
+
+        async function persistClearActivityLog() {
+            state.activityLog = [];
+            state.seenActivityIds = new Set();
+            state.lastSeenActivityTs = Date.now();
+            saveLocalPrefs();
+            saveLocalBackup(state.familyCode);
+            updateActivityBadge(false);
+            renderActivityList();
+            if (!db || !currentUser) return;
+            try {
+                await setDoc(getFamilyDocRef(state.familyCode), { activityLog: [] }, { merge: true });
+            } catch (err) {}
+        }
+
+        // ==========================================
+        // 6. MERGED EVENT QUERIES (LEGACY + CUSTOM + ALL-DAY)
+        // ==========================================
+        function getLegacyMergedForDay(dateStr) {
+            const list = [];
+            for (let mIdx = 0; mIdx < MEMBERS.length; mIdx++) {
+                let s = 0;
+                while (s < TIME_SLOTS.length) {
+                    const task = state.events[`${dateStr}_${mIdx}_${s}`];
+                    if (task) {
+                        let e = s;
+                        while (e + 1 < TIME_SLOTS.length && state.events[`${dateStr}_${mIdx}_${e + 1}`] === task) e++;
+                        list.push({
+                            source: 'legacy',
+                            legacyRef: { dateStr, memberIdx: mIdx, startSlot: s, endSlot: e },
+                            dateStr,
+                            memberIdx: mIdx,
+                            title: task,
+                            allDay: false,
+                            startTime: TIME_SLOTS[s].start,
+                            endTime: TIME_SLOTS[e].end,
+                            startMin: TIME_SLOTS[s].startMin,
+                            endMin: TIME_SLOTS[e].endMin,
+                            durationMins: (e - s + 1) * 30
+                        });
+                        s = e + 1;
+                    } else {
+                        s++;
+                    }
+                }
+            }
+            return list;
+        }
+
+        function getAllEventsForDay(dateStr) {
+            const custom = Object.values(state.customEvents || {})
+                .filter((ev) => ev && ev.dateStr === dateStr && ev.title)
+                .map((ev) => {
+                    const sMin = ev.allDay ? -1 : timeStrToMins(ev.startTime || '09:00');
+                    const eMin = ev.allDay ? -1 : Math.max(sMin + 5, timeStrToMins(ev.endTime || '10:00'));
+                    return {
+                        source: 'custom',
+                        id: ev.id,
+                        dateStr: ev.dateStr,
+                        memberIdx: Number(ev.memberIdx) || 0,
+                        title: ev.title,
+                        allDay: Boolean(ev.allDay),
+                        startTime: ev.allDay ? '' : minsToTimeStr(sMin),
+                        endTime: ev.allDay ? '' : minsToTimeStr(eMin),
+                        startMin: sMin,
+                        endMin: eMin,
+                        durationMins: ev.allDay ? 0 : (eMin - sMin)
+                    };
+                });
+            const legacy = getLegacyMergedForDay(dateStr);
+            return [...custom, ...legacy].sort((a, b) => {
+                if (a.allDay !== b.allDay) return a.allDay ? -1 : 1;
+                if (!a.allDay && a.startMin !== b.startMin) return a.startMin - b.startMin;
+                return a.memberIdx - b.memberIdx;
+            });
+        }
+
+        function dayHasAnyEvents(dateStr) {
+            const prefix = `${dateStr}_`;
+            if (Object.keys(state.events).some((k) => k.startsWith(prefix) && state.events[k])) return true;
+            return Object.values(state.customEvents || {}).some((ev) => ev && ev.dateStr === dateStr && ev.title);
+        }
+
+        // ==========================================
+        // 7. RENDERING (MOBILE + DESKTOP RESPONSIVE)
+        // ==========================================
+        function populateWeekSelects() {
+            document.querySelectorAll('[data-week-select]').forEach((select) => {
+                if (select.options.length !== WEEKS_2027.length) {
+                    select.innerHTML = WEEKS_2027.map((w) =>
+                        `<option value="${w.index}">${escapeHtml(w.label)}</option>`
+                    ).join('');
+                }
+                select.value = String(state.weekIdx);
+            });
+        }
+
+        function renderDayStrips() {
+            const week = WEEKS_2027[state.weekIdx];
+            const day = week.days[state.dayIdx];
+            const titleEl = document.getElementById('desktopDayTitle');
+            const subEl = document.getElementById('desktopDaySub');
+            if (titleEl) titleEl.textContent = DAY_FULL[state.dayIdx];
+            if (subEl) subEl.textContent = day.fullDateText;
+
+            const buildBtn = (d, idx, compact) => {
+                const isSelected = idx === state.dayIdx;
+                const hasTasks = dayHasAnyEvents(d.dateStr);
+                return `
+                    <button type="button" data-select-day="${idx}"
+                        class="flex flex-col items-center justify-center ${compact ? 'py-2 rounded-xl' : 'py-2 rounded-2xl'} transition-all active:scale-95 ${
+                            isSelected
+                                ? 'bg-sage text-white shadow-sm'
+                                : 'bg-white lg:bg-stone-50 text-slateforest border border-stone-200/70 hover:bg-sage-light/60'
+                        }">
+                        <span class="text-[10px] font-semibold uppercase tracking-wide ${isSelected ? 'text-white/80' : 'text-stone-400'}">${DAY_SHORT[idx]}</span>
+                        <span class="${compact ? 'text-xs' : 'text-sm'} font-bold leading-tight mt-0.5 tabular-nums">${d.dayNum}</span>
+                        <span class="w-1.5 h-1.5 rounded-full mt-1 ${hasTasks ? (isSelected ? 'bg-white' : 'bg-sage') : 'bg-transparent'}"></span>
+                    </button>
+                `;
+            };
+
+            const mStrip = document.getElementById('mobileDayStrip');
+            if (mStrip) mStrip.innerHTML = week.days.map((d, i) => buildBtn(d, i, false)).join('');
+            const dStrip = document.getElementById('desktopDayStrip');
+            if (dStrip) dStrip.innerHTML = week.days.map((d, i) => buildBtn(d, i, true)).join('');
+
+            document.querySelectorAll('[data-select-day]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.dayIdx = Number(btn.dataset.selectDay);
+                    renderAll();
+                });
+            });
+        }
+
+        function renderMemberHeadersAndSidebar() {
+            const week = WEEKS_2027[state.weekIdx];
+            const day = week.days[state.dayIdx];
+            const dayEvents = getAllEventsForDay(day.dateStr);
+
+            document.querySelectorAll('.member-header-btn').forEach((btn) => {
+                const i = Number(btn.dataset.member);
+                const style = MEMBER_STYLES[i];
+                const isFiltered = state.selectedMemberFilter !== null;
+                const isActive = state.selectedMemberFilter === i;
+                let cls = 'member-header-btn text-xs lg:text-sm font-bold py-1.5 lg:py-2 px-1 lg:px-3 rounded-xl border transition-all active:scale-95 ';
+                if (isActive) cls += style.active;
+                else if (isFiltered) cls += `${style.idle} opacity-45`;
+                else cls += `${style.idle} shadow-sm`;
+                btn.className = cls;
+            });
+
+            const filterWrap = document.getElementById('desktopMemberFilters');
+            if (filterWrap) {
+                const allActive = state.selectedMemberFilter === null;
+                const items = [
+                    `<button type="button" data-sidebar-member="all" class="w-full px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between transition-all ${allActive ? 'bg-sage text-white border-sage shadow-sm' : 'bg-stone-50 text-slateforest border-stone-200 hover:bg-stone-100'}">
+                        <span>Усі учасники</span><span class="tabular-nums opacity-85">${dayEvents.length}</span>
+                    </button>`
+                ];
+                MEMBERS.forEach((name, idx) => {
+                    const cnt = dayEvents.filter((e) => e.memberIdx === idx).length;
+                    const active = state.selectedMemberFilter === idx;
+                    const st = MEMBER_STYLES[idx];
+                    items.push(`<button type="button" data-sidebar-member="${idx}" class="w-full px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between transition-all ${active ? st.active : st.idle}">
+                        <span>${name}</span><span class="tabular-nums opacity-85">${cnt}</span>
+                    </button>`);
+                });
+                filterWrap.innerHTML = items.join('');
+                filterWrap.querySelectorAll('[data-sidebar-member]').forEach((btn) => {
+                    btn.addEventListener('click', () => {
+                        const v = btn.dataset.sidebarMember;
+                        state.selectedMemberFilter = v === 'all' ? null : Number(v);
+                        renderMemberHeadersAndSidebar();
+                        renderDayView();
+                    });
+                });
+            }
+        }
+
+        function createEventChipElement(ev, compactLabel = false, isContinuation = false) {
+            const style = getTaskStyle(ev.title);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+
+            if (ev.allDay) {
+                btn.className = 'w-full rounded-xl border px-2 lg:px-3 py-1.5 lg:py-2 text-left flex items-center gap-1.5 bg-amber-100/90 border-amber-300/80 text-amber-950 shadow-sm active:scale-[0.98] transition-all';
+                btn.innerHTML = `<span class="text-[11px] lg:text-xs font-bold leading-snug line-clamp-2 break-words">☀️ ${escapeHtml(ev.title)}</span>`;
+            } else if (isContinuation) {
+                btn.className = `w-full h-full min-h-[40px] lg:min-h-[48px] rounded-xl border border-dashed px-2 lg:px-3 py-1 text-left flex items-center opacity-80 active:scale-[0.98] transition-all ${style.bg} ${style.border} ${style.text}`;
+                btn.innerHTML = `<span class="text-[10px] lg:text-[11px] font-semibold truncate opacity-75">↳ ${escapeHtml(ev.title)}</span>`;
+            } else {
+                btn.className = `w-full min-h-[44px] lg:min-h-[48px] rounded-xl border px-2 lg:px-3 py-1.5 text-left flex flex-col justify-center shadow-sm active:scale-[0.98] transition-all ${style.bg} ${style.border} ${style.text}`;
+                const timeBadge = compactLabel ? `<span class="text-[9px] lg:text-[10px] font-bold opacity-75 tabular-nums leading-none mb-0.5">${escapeHtml(ev.startTime)}–${escapeHtml(ev.endTime)}</span>` : '';
+                btn.innerHTML = `${timeBadge}<span class="text-[11px] lg:text-[13px] font-semibold leading-snug line-clamp-2 break-words">${escapeHtml(ev.title)}</span>`;
+            }
+
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openModalForEvent(ev);
+            });
+            return btn;
+        }
+
+        function renderSpecialBand(containerEl, label, events, visibleMembers, dateStr, isAllDayBand) {
+            const colsClass = visibleMembers.length === 1
+                ? 'grid-cols-[54px_1fr] lg:grid-cols-[84px_1fr]'
+                : 'grid-cols-[54px_1fr_1fr_1fr] lg:grid-cols-[84px_1fr_1fr_1fr]';
+
+            containerEl.innerHTML = '';
+            const row = document.createElement('div');
+            row.className = `grid ${colsClass} gap-1.5 lg:gap-2 items-stretch`;
+
+            const timeCell = document.createElement('div');
+            timeCell.className = 'flex flex-col items-center justify-center text-[10px] lg:text-[11px] font-bold uppercase tracking-tight text-amber-800/80 text-center leading-tight py-1 select-none';
+            timeCell.innerHTML = label;
+            row.appendChild(timeCell);
+
+            visibleMembers.forEach((mIdx) => {
+                const col = document.createElement('div');
+                col.className = 'flex flex-col gap-1 min-h-[38px] lg:min-h-[42px] justify-center';
+                const memberEvs = events.filter((e) => e.memberIdx === mIdx);
+                memberEvs.forEach((ev) => {
+                    col.appendChild(createEventChipElement(ev, !ev.allDay, false));
+                });
+
+                if (isAllDayBand) {
+                    const addBtn = document.createElement('button');
+                    addBtn.type = 'button';
+                    addBtn.className = memberEvs.length === 0
+                        ? 'w-full h-full min-h-[38px] lg:min-h-[42px] rounded-xl border border-dashed border-amber-300/80 bg-white/70 hover:bg-amber-100/50 text-amber-700/70 text-[11px] font-semibold flex items-center justify-center transition-colors'
+                        : 'w-full py-0.5 rounded-lg text-[10px] font-bold text-amber-700/75 hover:bg-amber-100/60 transition-colors';
+                    addBtn.textContent = memberEvs.length === 0 ? '+ Цілий день' : '+ Ще';
+                    addBtn.addEventListener('click', () => openNewTaskModal(dateStr, mIdx, { allDay: true }));
+                    col.appendChild(addBtn);
+                } else if (memberEvs.length === 0) {
+                    const empty = document.createElement('div');
+                    empty.className = 'w-full min-h-[36px] rounded-xl border border-stone-200/40 bg-white/40';
+                    col.appendChild(empty);
+                }
+                row.appendChild(col);
+            });
+            containerEl.appendChild(row);
+        }
+
+        function renderDayView() {
+            const week = WEEKS_2027[state.weekIdx];
+            const day = week.days[state.dayIdx];
+            const allDayEvents = getAllEventsForDay(day.dateStr);
+            const visibleMembers = state.selectedMemberFilter === null ? [0, 1, 2] : [state.selectedMemberFilter];
+            const colsClass = visibleMembers.length === 1
+                ? 'grid-cols-[54px_1fr] lg:grid-cols-[84px_1fr]'
+                : 'grid-cols-[54px_1fr_1fr_1fr] lg:grid-cols-[84px_1fr_1fr_1fr]';
+
+            // 1. All-Day Band (Always shown)
+            const fullDayItems = allDayEvents.filter((e) => e.allDay);
+            renderSpecialBand(
+                document.getElementById('allDayRowContainer'),
+                'Цілий<br>день',
+                fullDayItems,
+                visibleMembers,
+                day.dateStr,
+                true
+            );
+
+            // 2. Early Band (< 07:30)
+            const earlyItems = allDayEvents.filter((e) => !e.allDay && e.startMin < GRID_START_MIN);
+            const earlyEl = document.getElementById('earlyEventsContainer');
+            if (earlyItems.length > 0) {
+                earlyEl.classList.remove('hidden');
+                renderSpecialBand(earlyEl, 'До<br>7:30', earlyItems, visibleMembers, day.dateStr, false);
+            } else {
+                earlyEl.classList.add('hidden');
+            }
+
+            // 3. Timed 28-Slot Grid (07:30 - 21:30)
+            const timedItems = allDayEvents.filter((e) => !e.allDay);
+            const grid = document.getElementById('dayGrid');
+            const fragment = document.createDocumentFragment();
+
+            TIME_SLOTS.forEach((slot, slotIdx) => {
+                const row = document.createElement('div');
+                row.dataset.slotIdx = String(slotIdx);
+                row.className = `grid ${colsClass} gap-1.5 lg:gap-2 items-stretch`;
+
+                const timeCell = document.createElement('div');
+                timeCell.className = 'flex flex-col items-center justify-center text-[11px] lg:text-xs font-semibold text-stone-500 select-none leading-tight py-1 tabular-nums';
+                timeCell.innerHTML = `<span>${slot.start}</span><span class="text-[9px] lg:text-[10px] text-stone-300 font-normal">${slot.end}</span>`;
+                row.appendChild(timeCell);
+
+                visibleMembers.forEach((mIdx) => {
+                    const cellEvs = timedItems.filter((ev) =>
+                        ev.memberIdx === mIdx && ev.startMin < slot.endMin && ev.endMin > slot.startMin
+                    );
+
+                    const wrapper = document.createElement('div');
+                    if (cellEvs.length === 0) {
+                        const emptyBtn = document.createElement('button');
+                        emptyBtn.type = 'button';
+                        emptyBtn.className = 'min-h-[44px] lg:min-h-[48px] w-full rounded-xl border border-stone-200/60 bg-white/80 lg:bg-stone-50/70 hover:bg-sage-light/50 hover:border-sage/30 active:bg-stone-100 transition-colors flex items-center justify-center text-stone-300 hover:text-sage';
+                        emptyBtn.innerHTML = '<span class="text-base font-light opacity-0 hover:opacity-100 transition-opacity">+</span>';
+                        emptyBtn.addEventListener('click', () => openNewTaskModal(day.dateStr, mIdx, {
+                            allDay: false,
+                            startTime: slot.start,
+                            endTime: slot.end
+                        }));
+                        wrapper.appendChild(emptyBtn);
+                    } else {
+                        wrapper.className = 'flex flex-col gap-1 min-h-[44px] lg:min-h-[48px]';
+                        cellEvs.forEach((ev) => {
+                            const isStartRow = (ev.startMin >= slot.startMin && ev.startMin < slot.endMin)
+                                || (slotIdx === 0 && ev.startMin < GRID_START_MIN);
+                            const nonStandard = (ev.startMin % 30 !== 0) || (ev.endMin % 30 !== 0) || ev.durationMins > 30;
+                            wrapper.appendChild(createEventChipElement(ev, nonStandard && isStartRow, !isStartRow));
+                        });
+                    }
+                    row.appendChild(wrapper);
+                });
+
+                fragment.appendChild(row);
+            });
+
+            grid.innerHTML = '';
+            grid.appendChild(fragment);
+
+            // 4. Late Band (>= 21:30 or extends past 21:30)
+            const lateItems = allDayEvents.filter((e) => !e.allDay && (e.startMin >= GRID_END_MIN || e.endMin > GRID_END_MIN));
+            const lateEl = document.getElementById('lateEventsContainer');
+            if (lateItems.length > 0) {
+                lateEl.classList.remove('hidden');
+                renderSpecialBand(lateEl, 'Після<br>21:30', lateItems, visibleMembers, day.dateStr, false);
+            } else {
+                lateEl.classList.add('hidden');
+            }
+        }
+
+        function renderWeekView() {
+            const week = WEEKS_2027[state.weekIdx];
+            document.getElementById('weekSummaryTitle').textContent = week.label;
+            const container = document.getElementById('weekCardsContainer');
+            container.innerHTML = '';
+
+            week.days.forEach((day, dIdx) => {
+                const merged = getAllEventsForDay(day.dateStr);
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-stone-200/80 shadow-sm overflow-hidden flex flex-col';
+
+                const header = document.createElement('button');
+                header.type = 'button';
+                header.className = 'w-full px-4 py-3 bg-stone-50/90 hover:bg-sage-light/50 border-b border-stone-100 flex items-center justify-between text-left transition-colors';
+                header.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slateforest">${DAY_FULL[dIdx]}</span>
+                        <span class="text-xs font-medium text-stone-400 tabular-nums">${day.shortDate}</span>
+                    </div>
+                    <span class="text-[11px] font-semibold text-sage">Відкрити →</span>
+                `;
+                header.addEventListener('click', () => {
+                    state.dayIdx = dIdx;
+                    switchMode('day');
+                });
+                card.appendChild(header);
+
+                const body = document.createElement('div');
+                body.className = 'p-3.5 space-y-2 flex-1';
+
+                if (merged.length === 0) {
+                    body.innerHTML = '<p class="text-xs text-stone-400 italic text-center py-2">Запланованих справ немає</p>';
+                } else {
+                    merged.forEach((ev) => {
+                        const taskStyle = getTaskStyle(ev.title);
+                        const memberStyle = MEMBER_STYLES[ev.memberIdx];
+                        const rowBtn = document.createElement('button');
+                        rowBtn.type = 'button';
+                        rowBtn.className = 'w-full flex items-center justify-between gap-2 text-xs text-left hover:bg-stone-50 rounded-lg p-1 -mx-1 transition-colors';
+                        const timeLabel = ev.allDay ? '☀️ Весь день' : `${ev.startTime}–${ev.endTime}`;
+                        rowBtn.innerHTML = `
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="font-semibold ${ev.allDay ? 'text-amber-700' : 'text-stone-500'} tabular-nums shrink-0">${escapeHtml(timeLabel)}</span>
+                                <span class="px-2 py-0.5 rounded-lg font-semibold truncate border ${ev.allDay ? 'bg-amber-50 border-amber-200 text-amber-900' : `${taskStyle.bg} ${taskStyle.border} ${taskStyle.text}`}">${escapeHtml(ev.title)}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${memberStyle.badge}">${MEMBERS[ev.memberIdx]}</span>
+                        `;
+                        rowBtn.addEventListener('click', () => openModalForEvent(ev));
+                        body.appendChild(rowBtn);
+                    });
+                }
+
+                card.appendChild(body);
+                container.appendChild(card);
+            });
+        }
+
+        function renderAll() {
+            populateWeekSelects();
+            document.querySelectorAll('[data-action="prev-week"]').forEach((btn) => {
+                btn.disabled = state.weekIdx <= 0;
+                btn.classList.toggle('opacity-40', state.weekIdx <= 0);
+            });
+            document.querySelectorAll('[data-action="next-week"]').forEach((btn) => {
+                btn.disabled = state.weekIdx >= WEEKS_2027.length - 1;
+                btn.classList.toggle('opacity-40', state.weekIdx >= WEEKS_2027.length - 1);
+            });
+            updateActivityBadge(false);
+            updateProfileUI();
+            if (state.mode === 'day') {
+                renderDayStrips();
+                renderMemberHeadersAndSidebar();
+                renderDayView();
+            } else {
+                renderWeekView();
+            }
+            renderCustomTasksList();
+        }
+
+        function switchMode(newMode) {
+            state.mode = newMode;
+            document.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+                const active = btn.dataset.modeBtn === newMode;
+                btn.className = btn.closest('.lg\\:flex')
+                    ? (active ? 'px-4 py-1.5 text-sm font-semibold rounded-lg transition-all bg-white text-slateforest shadow-sm'
+                              : 'px-4 py-1.5 text-sm font-semibold rounded-lg transition-all text-stone-500 hover:text-slateforest')
+                    : (active ? 'flex-1 py-2 text-sm font-semibold rounded-xl transition-all bg-white text-slateforest shadow-sm'
+                              : 'flex-1 py-2 text-sm font-semibold rounded-xl transition-all text-stone-500 hover:text-slateforest');
+            });
+
+            const dayView = document.getElementById('dayView');
+            const weekView = document.getElementById('weekView');
+            const mStrip = document.getElementById('mobileDayStrip');
+            const mCols = document.getElementById('mobileDayColumnHeaders');
+
+            if (newMode === 'day') {
+                dayView.classList.remove('hidden');
+                dayView.classList.add('flex');
+                weekView.classList.add('hidden');
+                weekView.classList.remove('flex');
+                if (mStrip) mStrip.classList.remove('hidden');
+                if (mCols) mCols.classList.remove('hidden');
+            } else {
+                weekView.classList.remove('hidden');
+                weekView.classList.add('flex');
+                dayView.classList.add('hidden');
+                dayView.classList.remove('flex');
+                if (mStrip) mStrip.classList.add('hidden');
+                if (mCols) mCols.classList.add('hidden');
+            }
+            renderAll();
+        }
+
+        // ==========================================
+        // 8. MODAL SYSTEM & BIDIRECTIONAL TIME PICKER
+        // ==========================================
+        function openSheet(modalId, backdropId, panelId) {
+            const modal = document.getElementById(modalId);
+            const backdrop = document.getElementById(backdropId);
+            const panel = document.getElementById(panelId);
+            if (!modal || !backdrop || !panel) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                backdrop.classList.add('opacity-100');
+                panel.classList.remove('is-closed');
+                panel.classList.add('is-open');
+            });
+        }
+
+        function closeSheet(modalId, backdropId, panelId) {
+            const modal = document.getElementById(modalId);
+            const backdrop = document.getElementById(backdropId);
+            const panel = document.getElementById(panelId);
+            if (!modal || !backdrop || !panel) return;
+            backdrop.classList.add('opacity-0');
+            backdrop.classList.remove('opacity-100');
+            panel.classList.add('is-closed');
+            panel.classList.remove('is-open');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }, 260);
+        }
+
+        function openConfirm(title, message, onOk) {
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+            state.confirmAction = onOk;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirm() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            state.confirmAction = null;
+        }
+
+        function populateTaskDateSelect(selectedDateStr) {
+            const sel = document.getElementById('taskDateSelect');
+            const week = WEEKS_2027[state.weekIdx];
+            sel.innerHTML = week.days.map((d) =>
+                `<option value="${d.dateStr}">${DAY_FULL[d.dayOfWeekIdx]}, ${d.fullDateText}</option>`
+            ).join('');
+            sel.value = selectedDateStr;
+            if (sel.value !== selectedDateStr) {
+                // Include date if opened from another week
+                const opt = document.createElement('option');
+                opt.value = selectedDateStr;
+                opt.textContent = selectedDateStr;
+                sel.appendChild(opt);
+                sel.value = selectedDateStr;
+            }
+        }
+
+        function syncTimeUI() {
+            const allDay = state.editing.allDay;
+            document.getElementById('allDayToggle').checked = allDay;
+            document.getElementById('timeControlsWrap').classList.toggle('hidden', allDay);
+
+            if (!allDay) {
+                document.getElementById('startTimeInput').value = state.editing.startTime;
+                document.getElementById('endTimeInput').value = state.editing.endTime;
+                const d = Math.max(5, state.editing.durationMins);
+                document.getElementById('durHoursInput').value = String(Math.floor(d / 60));
+                document.getElementById('durMinsInput').value = String(d % 60);
+
+                document.querySelectorAll('.duration-btn').forEach((btn) => {
+                    const mins = Number(btn.dataset.mins);
+                    const active = mins === d;
+                    btn.className = active
+                        ? 'duration-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all bg-sage text-white border-sage shadow-sm'
+                        : 'duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-ivory text-slateforest border-stone-200 hover:bg-stone-100';
+                });
+
+                document.getElementById('timeSummaryBadge').textContent =
+                    `⏱ ${state.editing.startTime} – ${state.editing.endTime} · ${formatDurationLabel(d)}`;
+            }
+        }
+
+        function renderQuickPickChips(activeText) {
+            const container = document.getElementById('quickPickContainer');
+            const allTasks = [...DEFAULT_TASKS, ...state.customTasks];
+            container.innerHTML = allTasks.map((task) => {
+                const isSel = activeText === task;
+                const style = getTaskStyle(task);
+                return `<button type="button" data-quick-task="${escapeHtml(task)}"
+                    class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ${
+                        isSel ? 'bg-sage text-white border-sage shadow-sm' : `${style.bg} ${style.border} ${style.text}`
+                    }">${escapeHtml(task)}</button>`;
+            }).join('');
+            container.querySelectorAll('[data-quick-task]').forEach((chip) => {
+                chip.addEventListener('click', () => {
+                    const t = chip.dataset.quickTask;
+                    document.getElementById('taskInput').value = t;
+                    renderQuickPickChips(t);
+                });
+            });
+        }
+
+        function openNewTaskModal(dateStr, memberIdx, opts = {}) {
+            const startTime = opts.startTime || '09:00';
+            const sMin = timeStrToMins(startTime);
+            const endTime = opts.endTime || minsToTimeStr(Math.min(1439, sMin + 60));
+            const eMin = Math.max(sMin + 5, timeStrToMins(endTime));
+
+            state.editing = {
+                kind: 'new',
+                eventId: null,
+                origMemberIdx: memberIdx,
+                dateStr,
+                legacyRef: null,
+                allDay: Boolean(opts.allDay),
+                startTime: minsToTimeStr(sMin),
+                endTime: minsToTimeStr(eMin),
+                durationMins: eMin - sMin
+            };
+
+            const meta = getDateMeta(dateStr);
+            document.getElementById('modalTitle').textContent = opts.allDay ? 'Нова справа (цілий день)' : 'Додати справу';
+            document.getElementById('modalSubtitle').textContent = meta ? `${DAY_FULL[meta.dayIdx]}, ${meta.shortDate}` : dateStr;
+            document.getElementById('taskInput').value = '';
+            populateTaskDateSelect(dateStr);
+            document.querySelectorAll('.member-checkbox').forEach((cb) => {
+                cb.checked = memberIdx !== null ? Number(cb.value) === memberIdx : true;
+            });
+            document.getElementById('clearTaskBtn').classList.add('hidden');
+            renderQuickPickChips('');
+            syncTimeUI();
+            openSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel');
+        }
+
+        function openModalForEvent(ev) {
+            state.editing = {
+                kind: ev.source === 'custom' ? 'custom' : 'legacy',
+                eventId: ev.source === 'custom' ? ev.id : null,
+                origMemberIdx: ev.memberIdx,
+                dateStr: ev.dateStr,
+                legacyRef: ev.source === 'legacy' ? ev.legacyRef : null,
+                allDay: Boolean(ev.allDay),
+                startTime: ev.allDay ? '09:00' : ev.startTime,
+                endTime: ev.allDay ? '10:00' : ev.endTime,
+                durationMins: ev.allDay ? 60 : Math.max(5, ev.durationMins)
+            };
+
+            const meta = getDateMeta(ev.dateStr);
+            document.getElementById('modalTitle').textContent = 'Редагувати справу';
+            document.getElementById('modalSubtitle').textContent =
+                `${meta ? `${DAY_FULL[meta.dayIdx]}, ${meta.shortDate}` : ev.dateStr} • ${ev.allDay ? 'Цілий день' : `${ev.startTime}–${ev.endTime}`}`;
+            document.getElementById('taskInput').value = ev.title || '';
+            populateTaskDateSelect(ev.dateStr);
+            document.querySelectorAll('.member-checkbox').forEach((cb) => {
+                cb.checked = Number(cb.value) === ev.memberIdx;
+            });
+            document.getElementById('clearTaskBtn').classList.remove('hidden');
+            renderQuickPickChips(ev.title || '');
+            syncTimeUI();
+            openSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel');
+        }
+
+        function handleSaveTask() {
+            const title = document.getElementById('taskInput').value.trim();
+            const targetDate = document.getElementById('taskDateSelect').value || state.editing.dateStr;
+            const checkedMembers = Array.from(document.querySelectorAll('.member-checkbox'))
+                .filter((cb) => cb.checked)
+                .map((cb) => Number(cb.value));
+
+            if (checkedMembers.length === 0) {
+                showToast('Оберіть хоча б одного учасника');
+                return;
+            }
+            if (!title) {
+                if (state.editing.kind !== 'new') {
+                    handleClearTask();
+                } else {
+                    showToast('Введіть назву справи');
+                    document.getElementById('taskInput').focus();
+                }
+                return;
+            }
+
+            const allDay = state.editing.allDay;
+            let startTime = '';
+            let endTime = '';
+            let durationMins = 0;
+
+            if (!allDay) {
+                const sMin = timeStrToMins(document.getElementById('startTimeInput').value || state.editing.startTime);
+                let eMin = timeStrToMins(document.getElementById('endTimeInput').value || state.editing.endTime);
+                if (eMin <= sMin) {
+                    eMin = Math.min(1439, sMin + Math.max(5, state.editing.durationMins || 30));
+                    if (eMin <= sMin) {
+                        showToast('Час завершення має бути пізнішим за початок');
+                        return;
+                    }
+                }
+                startTime = minsToTimeStr(sMin);
+                endTime = minsToTimeStr(eMin);
+                durationMins = eMin - sMin;
+            }
+
+            const legacyUpdates = {};
+            const customUpdates = {};
+
+            // Clear legacy block if we were editing an old slot event
+            if (state.editing.kind === 'legacy' && state.editing.legacyRef) {
+                const { dateStr, memberIdx, startSlot, endSlot } = state.editing.legacyRef;
+                for (let s = startSlot; s <= endSlot; s++) {
+                    legacyUpdates[`${dateStr}_${memberIdx}_${s}`] = null;
+                }
+            }
+
+            // If editing an existing custom event and the original member was unchecked or date changed, remove original
+            if (state.editing.kind === 'custom' && state.editing.eventId) {
+                const stillHasOrig = checkedMembers.includes(state.editing.origMemberIdx) && targetDate === state.editing.dateStr;
+                if (!stillHasOrig) {
+                    customUpdates[state.editing.eventId] = null;
+                }
+            }
+
+            checkedMembers.forEach((mIdx) => {
+                let id;
+                if (state.editing.kind === 'custom' && state.editing.eventId && mIdx === state.editing.origMemberIdx && targetDate === state.editing.dateStr) {
+                    id = state.editing.eventId;
+                } else {
+                    id = `ev_${Date.now().toString(36)}_${mIdx}_${Math.random().toString(36).slice(2, 6)}`;
+                }
+                customUpdates[id] = {
+                    id,
+                    dateStr: targetDate,
+                    memberIdx: mIdx,
+                    title,
+                    allDay,
+                    startTime,
+                    endTime,
+                    durationMins,
+                    updatedAt: Date.now()
+                };
+            });
+
+            const sMinSlot = !allDay ? TIME_SLOTS.findIndex((sl) => timeStrToMins(startTime) < sl.endMin && timeStrToMins(endTime) > sl.startMin) : null;
+            const logMeta = {
+                type: state.editing.kind === 'new' ? 'added' : 'edited',
+                text: title,
+                dateStr: targetDate,
+                slotIdx: sMinSlot !== null && sMinSlot >= 0 ? sMinSlot : null,
+                allDay,
+                memberNames: checkedMembers.map((i) => MEMBERS[i]).join(', '),
+                timeRange: allDay ? 'Цілий день' : `${startTime}–${endTime}`
+            };
+
+            hapticTap();
+            persistPlannerPatch({ legacyUpdates, customUpdates, logMeta });
+            closeSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel');
+            showToast(allDay ? 'Збережено на цілий день' : `Збережено: ${startTime}–${endTime}`);
+        }
+
+        function handleClearTask() {
+            const title = document.getElementById('taskInput').value.trim();
+            const legacyUpdates = {};
+            const customUpdates = {};
+            let memberNames = '';
+            let timeRange = '';
+
+            if (state.editing.kind === 'legacy' && state.editing.legacyRef) {
+                const { dateStr, memberIdx, startSlot, endSlot } = state.editing.legacyRef;
+                for (let s = startSlot; s <= endSlot; s++) {
+                    legacyUpdates[`${dateStr}_${memberIdx}_${s}`] = null;
+                }
+                memberNames = MEMBERS[memberIdx];
+                timeRange = `${TIME_SLOTS[startSlot].start}–${TIME_SLOTS[endSlot].end}`;
+            } else if (state.editing.kind === 'custom' && state.editing.eventId) {
+                customUpdates[state.editing.eventId] = null;
+                memberNames = MEMBERS[state.editing.origMemberIdx] || '';
+                timeRange = state.editing.allDay ? 'Цілий день' : `${state.editing.startTime}–${state.editing.endTime}`;
+            } else {
+                closeSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel');
+                return;
+            }
+
+            const logMeta = {
+                type: 'deleted',
+                text: title || 'Справа',
+                dateStr: state.editing.dateStr,
+                slotIdx: null,
+                allDay: state.editing.allDay,
+                memberNames,
+                timeRange
+            };
+            hapticTap();
+            persistPlannerPatch({ legacyUpdates, customUpdates, logMeta });
+            closeSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel');
+            showToast('Видалено');
+        }
+
+        // ==========================================
+        // 9. SETTINGS, ACTIVITY & SHARE
+        // ==========================================
+        function renderActivityList() {
+            const container = document.getElementById('activityListContainer');
+            if (!container) return;
+            if (!state.activityLog || state.activityLog.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-ios p-7 text-center border border-stone-200/70 space-y-1.5">
+                        <p class="text-2xl">🔔</p>
+                        <p class="text-sm font-bold text-slateforest">Історія змін поки порожня</p>
+                        <p class="text-xs text-stone-400">Щойно хтось із сім’ї додасть чи змінить справу, запис з’явиться тут.</p>
+                    </div>`;
+                return;
+            }
+            container.innerHTML = state.activityLog.map((ev) => {
+                const isMine = ev.deviceId === DEVICE_ID;
+                const meta = ev.actorId && OWNER_META[ev.actorId] ? OWNER_META[ev.actorId] : null;
+                const sub = [formatRelativeTime(ev.ts), ev.dayLabel, ev.timeRange, ev.memberNames].filter(Boolean).join(' · ');
+                return `
+                    <button type="button" data-activity-date="${escapeHtml(ev.dateStr || '')}"
+                        data-activity-slot="${typeof ev.slotIdx === 'number' ? ev.slotIdx : ''}"
+                        data-activity-allday="${ev.allDay ? '1' : '0'}"
+                        class="w-full text-left bg-white rounded-ios p-3 border shadow-sm flex items-start gap-2.5 active:scale-[0.98] transition-all ${isMine ? 'border-stone-200/70' : 'border-sage/30'}">
+                        <span class="w-8 h-8 rounded-xl flex items-center justify-center text-sm shrink-0 ${meta ? `border ${meta.chip}` : 'bg-ivory border border-stone-200/70'}">${getActivityIcon(ev.type)}</span>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-[13px] font-semibold text-slateforest leading-snug break-words">${escapeHtml(formatActivityMessage(ev))}</p>
+                            <p class="text-[11px] text-stone-400 mt-1">${escapeHtml(sub)}${isMine ? ' (ви)' : ''}</p>
+                        </div>
+                    </button>`;
+            }).join('');
+
+            container.querySelectorAll('[data-activity-date]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const ds = btn.dataset.activityDate;
+                    const slRaw = btn.dataset.activitySlot;
+                    const sl = slRaw !== '' ? Number(slRaw) : null;
+                    const ad = btn.dataset.activityAllday === '1';
+                    closeSheet('activityModal', 'activityModalBackdrop', 'activityModalPanel');
+                    if (ds) jumpToActivityTarget(ds, sl, ad);
+                });
+            });
+        }
+
+        function renderCustomTasksList() {
+            const list = document.getElementById('customTasksList');
+            if (!list) return;
+            if (state.customTasks.length === 0) {
+                list.innerHTML = '<p class="text-xs text-stone-400 italic">Поки що немає власних справ</p>';
+                return;
+            }
+            list.innerHTML = state.customTasks.map((task, idx) => `
+                <div class="flex items-center justify-between bg-ivory px-3 py-2 rounded-xl border border-stone-200/70">
+                    <span class="text-xs font-semibold text-slateforest">${escapeHtml(task)}</span>
+                    <button type="button" data-del-custom-task="${idx}" class="text-xs font-semibold text-rose-600 px-2 py-1 rounded-lg hover:bg-rose-50">Видалити</button>
+                </div>`).join('');
+            list.querySelectorAll('[data-del-custom-task]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.dataset.delCustomTask);
+                    const removed = state.customTasks.splice(idx, 1)[0];
+                    persistCustomTasks({ type: 'template_deleted', text: removed });
+                    showToast('Видалено зі списку');
+                });
+            });
+        }
+
+        function shareCurrentWeek() {
+            const week = WEEKS_2027[state.weekIdx];
+            const lines = [`📅 Сімейний планер 2027 (${week.shortRange})`, ''];
+            let hasAny = false;
+            week.days.forEach((day, dIdx) => {
+                const merged = getAllEventsForDay(day.dateStr);
+                if (merged.length > 0) {
+                    hasAny = true;
+                    lines.push(`▸ ${DAY_FULL[dIdx]} (${day.shortDate}):`);
+                    merged.forEach((ev) => {
+                        const when = ev.allDay ? 'Цілий день' : `${ev.startTime}–${ev.endTime}`;
+                        lines.push(`   ${when} — ${ev.title} (${MEMBERS[ev.memberIdx]})`);
+                    });
+                    lines.push('');
+                }
+            });
+            if (!hasAny) { showToast('На цей тиждень ще немає справ'); return; }
+            const text = lines.join('\n').trim();
+            if (navigator.share) {
+                navigator.share({ title: `Сімейний планер (${week.shortRange})`, text }).catch((err) => {
+                    if (!err || err.name !== 'AbortError') copyText(text);
+                });
+            } else {
+                copyText(text);
+            }
+        }
+
+        // ==========================================
+        // 10. INSTALL PROMPT (ANDROID / DESKTOP CHROME)
+        // ==========================================
+        function isStandaloneMode() {
+            return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        }
+        function setupInstallPrompt() {
+            const installBtn = document.getElementById('androidInstallBtn');
+            const installedNote = document.getElementById('alreadyInstalledNote');
+            if (installedNote && isStandaloneMode()) installedNote.classList.remove('hidden');
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (installBtn && !isStandaloneMode()) {
+                    installBtn.classList.remove('hidden');
+                    installBtn.classList.add('flex');
+                }
+            });
+            if (installBtn) {
+                installBtn.addEventListener('click', async () => {
+                    if (!deferredInstallPrompt) return;
+                    deferredInstallPrompt.prompt();
+                    try {
+                        const choice = await deferredInstallPrompt.userChoice;
+                        if (choice && choice.outcome === 'accepted') {
+                            installBtn.classList.add('hidden');
+                            installBtn.classList.remove('flex');
+                            showToast('Додаток встановлюється...');
+                        }
+                    } catch (err) {}
+                    deferredInstallPrompt = null;
+                });
+            }
+        }
+
+        // ==========================================
+        // 11. EVENT BINDINGS
+        // ==========================================
+        function bindEvents() {
+            ['touchstart', 'click'].forEach((evt) => {
+                document.addEventListener(evt, unlockAudioContext, { once: true, passive: true });
+            });
+
+            // Mode switchers (mobile & desktop)
+            document.querySelectorAll('[data-mode-btn]').forEach((btn) => {
+                btn.addEventListener('click', () => switchMode(btn.dataset.modeBtn));
+            });
+
+            // Week navigation (mobile & desktop)
+            document.querySelectorAll('[data-action="prev-week"]').forEach((btn) => {
+                btn.addEventListener('click', () => { if (state.weekIdx > 0) { state.weekIdx--; renderAll(); } });
+            });
+            document.querySelectorAll('[data-action="next-week"]').forEach((btn) => {
+                btn.addEventListener('click', () => { if (state.weekIdx < WEEKS_2027.length - 1) { state.weekIdx++; renderAll(); } });
+            });
+            document.querySelectorAll('[data-week-select]').forEach((sel) => {
+                sel.addEventListener('change', (e) => { state.weekIdx = Number(e.target.value); renderAll(); });
+            });
+            document.querySelectorAll('[data-action="go-today"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const pos = findInitialWeekAndDay();
+                    state.weekIdx = pos.weekIdx;
+                    state.dayIdx = pos.dayIdx;
+                    switchMode('day');
+                });
+            });
+
+            // Member column headers (mobile & desktop)
+            document.querySelectorAll('.member-header-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const mIdx = Number(btn.dataset.member);
+                    state.selectedMemberFilter = state.selectedMemberFilter === mIdx ? null : mIdx;
+                    renderMemberHeadersAndSidebar();
+                    renderDayView();
+                });
+            });
+
+            // Global action buttons
+            document.querySelectorAll('[data-action="quick-new-event"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const day = WEEKS_2027[state.weekIdx].days[state.dayIdx];
+                    openNewTaskModal(day.dateStr, state.selectedMemberFilter, { allDay: false, startTime: '09:00', endTime: '10:00' });
+                });
+            });
+            document.querySelectorAll('[data-action="quick-new-allday"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const day = WEEKS_2027[state.weekIdx].days[state.dayIdx];
+                    openNewTaskModal(day.dateStr, state.selectedMemberFilter, { allDay: true });
+                });
+            });
+            document.querySelectorAll('[data-action="share-week"]').forEach((btn) => {
+                btn.addEventListener('click', shareCurrentWeek);
+            });
+            document.querySelectorAll('[data-action="open-settings"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.getElementById('familyCodeInput').value = state.familyCode;
+                    renderCustomTasksList();
+                    updateProfileUI();
+                    openSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel');
+                });
+            });
+            document.querySelectorAll('[data-action="open-activity"]').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    markActivityAsRead();
+                    renderActivityList();
+                    openSheet('activityModal', 'activityModalBackdrop', 'activityModalPanel');
+                });
+            });
+
+            // Task Modal controls
+            document.getElementById('closeTaskModalBtn').addEventListener('click', () => closeSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel'));
+            document.getElementById('taskModalBackdrop').addEventListener('click', () => closeSheet('taskModal', 'taskModalBackdrop', 'taskModalPanel'));
+            document.getElementById('saveTaskBtn').addEventListener('click', handleSaveTask);
+            document.getElementById('clearTaskBtn').addEventListener('click', handleClearTask);
+            document.getElementById('taskInput').addEventListener('input', (e) => renderQuickPickChips(e.target.value.trim()));
+
+            // All-Day & Custom Time / Duration bidirectional sync
+            document.getElementById('allDayToggle').addEventListener('change', (e) => {
+                state.editing.allDay = e.target.checked;
+                syncTimeUI();
+            });
+            document.getElementById('startTimeInput').addEventListener('change', (e) => {
+                const sMin = timeStrToMins(e.target.value || '09:00');
+                const dur = Math.max(5, state.editing.durationMins || 30);
+                const eMin = Math.min(1439, sMin + dur);
+                state.editing.startTime = minsToTimeStr(sMin);
+                state.editing.endTime = minsToTimeStr(eMin);
+                state.editing.durationMins = Math.max(5, eMin - sMin);
+                syncTimeUI();
+            });
+            document.getElementById('endTimeInput').addEventListener('change', (e) => {
+                const sMin = timeStrToMins(state.editing.startTime);
+                let eMin = timeStrToMins(e.target.value || '10:00');
+                if (eMin <= sMin) {
+                    showToast('Час завершення має бути пізнішим за початок');
+                    eMin = Math.min(1439, sMin + 15);
+                }
+                state.editing.endTime = minsToTimeStr(eMin);
+                state.editing.durationMins = Math.max(5, eMin - sMin);
+                syncTimeUI();
+            });
+            document.querySelectorAll('.duration-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const mins = Number(btn.dataset.mins);
+                    const sMin = timeStrToMins(state.editing.startTime);
+                    const eMin = Math.min(1439, sMin + mins);
+                    state.editing.endTime = minsToTimeStr(eMin);
+                    state.editing.durationMins = Math.max(5, eMin - sMin);
+                    syncTimeUI();
+                });
+            });
+            const syncFromCustomDuration = () => {
+                const h = Math.max(0, Math.min(23, Number(document.getElementById('durHoursInput').value) || 0));
+                const m = Math.max(0, Math.min(59, Number(document.getElementById('durMinsInput').value) || 0));
+                const total = Math.max(5, h * 60 + m);
+                const sMin = timeStrToMins(state.editing.startTime);
+                const eMin = Math.min(1439, sMin + total);
+                state.editing.durationMins = Math.max(5, eMin - sMin);
+                state.editing.endTime = minsToTimeStr(eMin);
+                document.getElementById('endTimeInput').value = state.editing.endTime;
+                document.getElementById('timeSummaryBadge').textContent =
+                    `⏱ ${state.editing.startTime} – ${state.editing.endTime} · ${formatDurationLabel(state.editing.durationMins)}`;
+                document.querySelectorAll('.duration-btn').forEach((btn) => {
+                    const active = Number(btn.dataset.mins) === state.editing.durationMins;
+                    btn.className = active
+                        ? 'duration-btn px-2.5 py-1.5 rounded-xl text-xs font-bold border transition-all bg-sage text-white border-sage shadow-sm'
+                        : 'duration-btn px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition-all bg-ivory text-slateforest border-stone-200 hover:bg-stone-100';
+                });
+            };
+            document.getElementById('durHoursInput').addEventListener('input', syncFromCustomDuration);
+            document.getElementById('durMinsInput').addEventListener('input', syncFromCustomDuration);
+
+            // Settings & Activity Modals
+            document.getElementById('closeSettingsModalBtn').addEventListener('click', () => closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
+            document.getElementById('settingsModalBackdrop').addEventListener('click', () => closeSheet('settingsModal', 'settingsModalBackdrop', 'settingsModalPanel'));
+            document.getElementById('closeActivityModalBtn').addEventListener('click', () => closeSheet('activityModal', 'activityModalBackdrop', 'activityModalPanel'));
+            document.getElementById('doneActivityBtn').addEventListener('click', () => closeSheet('activityModal', 'activityModalBackdrop', 'activityModalPanel'));
+            document.getElementById('activityModalBackdrop').addEventListener('click', () => closeSheet('activityModal', 'activityModalBackdrop', 'activityModalPanel'));
+            document.getElementById('openClearActivityBtn').addEventListener('click', () => {
+                if (!state.activityLog.length) { showToast('Історія вже порожня'); return; }
+                openConfirm('Очистити історію змін?', 'Усі записи історії буде видалено. Самі справи залишаться.', () => {
+                    persistClearActivityLog();
+                    showToast('Історію очищено');
+                });
+            });
+
+            document.getElementById('liveAlertCloseBtn').addEventListener('click', hideLiveAlertBanner);
+            document.getElementById('liveAlertOpenBtn').addEventListener('click', () => {
+                hideLiveAlertBanner();
+                markActivityAsRead();
+                if (currentLiveAlertTarget && currentLiveAlertTarget.dateStr) {
+                    jumpToActivityTarget(currentLiveAlertTarget.dateStr, currentLiveAlertTarget.slotIdx, currentLiveAlertTarget.allDay);
+                    return;
+                }
+                renderActivityList();
+                openSheet('activityModal', 'activityModalBackdrop', 'activityModalPanel');
+            });
+
+            document.querySelectorAll('.profile-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    state.myProfile = btn.dataset.myProfile;
+                    saveLocalPrefs();
+                    updateProfileUI();
+                    showToast(`Профіль цього пристрою: ${state.myProfile && OWNER_META[state.myProfile] ? OWNER_META[state.myProfile].name : 'Інший'}`);
+                });
+            });
+            document.getElementById('toggleBannerNotifInput').addEventListener('change', (e) => {
+                state.notifBannerEnabled = e.target.checked;
+                saveLocalPrefs();
+            });
+            document.getElementById('toggleSoundNotifInput').addEventListener('change', (e) => {
+                state.notifSoundEnabled = e.target.checked;
+                saveLocalPrefs();
+                if (state.notifSoundEnabled) playNotifChime();
+            });
+            document.getElementById('testNotifBtn').addEventListener('click', () => {
+                const sampleDay = WEEKS_2027[state.weekIdx].days[state.dayIdx];
+                showLiveAlertBanner({
+                    id: 'test_preview',
+                    ts: Date.now(),
+                    deviceId: 'other_device',
+                    actorId: state.myProfile === 'm1' ? 'm0' : 'm1',
+                    type: 'added',
+                    text: 'Сімейна вечеря',
+                    dateStr: sampleDay.dateStr,
+                    slotIdx: 21,
+                    dayLabel: `${DAY_SHORT[sampleDay.dayOfWeekIdx]}, ${sampleDay.shortDate}`,
+                    timeRange: '18:15–19:45',
+                    memberNames: 'Назар, Жанна, Міша'
+                }, 1);
+            });
+
+            document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirm);
+            document.getElementById('confirmModalBackdrop').addEventListener('click', closeConfirm);
+            document.getElementById('confirmOkBtn').addEventListener('click', () => {
+                const fn = state.confirmAction;
+                closeConfirm();
+                if (typeof fn === 'function') fn();
+            });
+
+            document.getElementById('applyFamilyCodeBtn').addEventListener('click', () => {
+                const clean = document.getElementById('familyCodeInput').value.trim().replace(/[^a-zA-Z0-9_-]/g, '');
+                if (!clean) { showToast('Використовуйте латинські літери та цифри'); return; }
+                state.familyCode = clean;
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('family', clean);
+                    window.history.replaceState({}, '', url);
+                } catch (e) {}
+                subscribeToFamilyRoom(clean);
+                showToast(`Кімната: ${clean}`);
+            });
+
+            document.getElementById('copyFamilyLinkBtn').addEventListener('click', () => {
+                try {
+                    const url = new URL(window.location.href);
+                    url.searchParams.set('family', state.familyCode);
+                    copyText(url.toString());
+                } catch (e) {
+                    copyText(`?family=${state.familyCode}`);
+                }
+            });
+
+            document.getElementById('addCustomTaskBtn').addEventListener('click', () => {
+                const input = document.getElementById('newCustomTaskInput');
+                const val = input.value.trim();
+                if (!val) return;
+                if (!state.customTasks.includes(val) && !DEFAULT_TASKS.includes(val)) {
+                    state.customTasks.push(val);
+                    persistCustomTasks({ type: 'template_added', text: val });
+                    showToast('Справу додано');
+                }
+                input.value = '';
+            });
+
+            document.getElementById('downloadIconBtn').addEventListener('click', () => downloadIconPng(180, 'apple-touch-icon.png', false));
+            document.getElementById('downloadAndroidIconBtn').addEventListener('click', () => downloadIconPng(512, 'icon-512.png', true));
+        }
+
+        // ==========================================
+        // 12. APP ICON GENERATOR (GITHUB PAGES SUBPATH READY)
+        // ==========================================
+        function traceRoundedRect(ctx, x, y, w, h, r) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+        }
+
+        function drawPlannerIcon(canvas, size, isMaskable = false) {
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) return;
+            ctx.save();
+            ctx.scale(size / 512, size / 512);
+
+            const bgGrad = ctx.createLinearGradient(0, 0, 512, 512);
+            bgGrad.addColorStop(0, '#5E8675');
+            bgGrad.addColorStop(0.55, '#4A6B5D');
+            bgGrad.addColorStop(1, '#2B3F36');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            const glowGrad = ctx.createRadialGradient(130, 100, 15, 130, 100, 390);
+            glowGrad.addColorStop(0, 'rgba(255, 250, 238, 0.16)');
+            glowGrad.addColorStop(1, 'rgba(255, 250, 238, 0)');
+            ctx.fillStyle = glowGrad;
+            ctx.fillRect(0, 0, 512, 512);
+
+            if (isMaskable) {
+                ctx.translate(256, 256);
+                ctx.scale(0.76, 0.76);
+                ctx.translate(-256, -256);
+            }
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(15, 28, 22, 0.34)';
+            ctx.shadowBlur = 32;
+            ctx.shadowOffsetY = 18;
+            traceRoundedRect(ctx, 76, 102, 360, 336, 56);
+            ctx.fillStyle = '#FCFBFA';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.save();
+            traceRoundedRect(ctx, 76, 102, 360, 336, 56);
+            ctx.clip();
+            ctx.fillStyle = '#2F423B';
+            ctx.fillRect(76, 102, 360, 106);
+            ctx.restore();
+
+            [166, 346].forEach((cx) => {
+                ctx.beginPath();
+                ctx.arc(cx, 114, 15, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(18, 28, 23, 0.45)';
+                ctx.fill();
+                traceRoundedRect(ctx, cx - 12, 68, 24, 52, 12);
+                ctx.fillStyle = '#FFFFFF';
+                ctx.fill();
+            });
+
+            ctx.fillStyle = '#F8F7F4';
+            ctx.font = '700 58px -apple-system, BlinkMacSystemFont, "Inter", "Roboto", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('2027', 256, 166);
+
+            [
+                { x: 104, y: 236, w: 90, h: 96, color: '#356D91' },
+                { x: 104, y: 346, w: 90, h: 64, color: '#CEE2EF' },
+                { x: 211, y: 236, w: 90, h: 62, color: '#F4D6D1' },
+                { x: 211, y: 312, w: 90, h: 98, color: '#B24D44' },
+                { x: 318, y: 236, w: 90, h: 80, color: '#337550' },
+                { x: 318, y: 330, w: 90, h: 80, color: '#C8E6D4' }
+            ].forEach((b) => {
+                traceRoundedRect(ctx, b.x, b.y, b.w, b.h, 20);
+                ctx.fillStyle = b.color;
+                ctx.fill();
+            });
+            ctx.restore();
+        }
+
+        function setupAppIcons() {
+            try {
+                const previewCanvas = document.getElementById('iconPreviewCanvas');
+                if (previewCanvas) drawPlannerIcon(previewCanvas, 180, false);
+
+                const c180 = document.createElement('canvas'); drawPlannerIcon(c180, 180, false);
+                const c192 = document.createElement('canvas'); drawPlannerIcon(c192, 192, false);
+                const c512 = document.createElement('canvas'); drawPlannerIcon(c512, 512, false);
+                const c512M = document.createElement('canvas'); drawPlannerIcon(c512M, 512, true);
+
+                const png180 = c180.toDataURL('image/png');
+                const png192 = c192.toDataURL('image/png');
+                const png512 = c512.toDataURL('image/png');
+                const png512M = c512M.toDataURL('image/png');
+
+                document.querySelectorAll('link[rel="apple-touch-icon"]').forEach((el) => el.remove());
+                const apple = document.createElement('link');
+                apple.rel = 'apple-touch-icon'; apple.sizes = '180x180'; apple.href = png180;
+                document.head.appendChild(apple);
+
+                document.querySelectorAll('link[data-android-icon="true"]').forEach((el) => el.remove());
+                const icon192 = document.createElement('link');
+                icon192.rel = 'icon'; icon192.type = 'image/png'; icon192.sizes = '192x192';
+                icon192.dataset.androidIcon = 'true'; icon192.href = png192;
+                document.head.appendChild(icon192);
+
+                const oldMan = document.querySelector('link[rel="manifest"][data-dynamic="true"]');
+                if (oldMan) oldMan.remove();
+
+                let startUrl = './', scopeUrl = './', manifestId = './';
+                if (window.location.protocol.startsWith('http')) {
+                    const cleanUrl = window.location.href.split('#')[0];
+                    startUrl = cleanUrl;
+                    try {
+                        const base = new URL('./', cleanUrl);
+                        scopeUrl = base.href;
+                        manifestId = base.pathname;
+                    } catch (e) {}
+                }
+
+                const manifest = {
+                    id: manifestId,
+                    name: 'Сімейний планер 2027',
+                    short_name: 'Планер 2027',
+                    lang: 'uk',
+                    start_url: startUrl,
+                    scope: scopeUrl,
+                    display: 'standalone',
+                    background_color: '#F8F7F4',
+                    theme_color: '#4A6B5D',
+                    icons: [
+                        { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+                        { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+                        { src: png512M, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+                    ]
+                };
+                const manLink = document.createElement('link');
+                manLink.rel = 'manifest'; manLink.dataset.dynamic = 'true';
+                manLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' }));
+                document.head.appendChild(manLink);
+            } catch (err) {
+                console.warn('Icon setup skipped:', err);
+            }
+        }
+
+        function downloadIconPng(size, filename, isMaskable = false) {
+            const canvas = document.createElement('canvas');
+            drawPlannerIcon(canvas, size, isMaskable);
+            const trigger = (url, revoke) => {
+                const a = document.createElement('a');
+                a.href = url; a.download = filename;
+                document.body.appendChild(a); a.click(); document.body.removeChild(a);
+                if (revoke) setTimeout(() => URL.revokeObjectURL(url), 1000);
+                showToast(`Файл ${filename} завантажено`);
+            };
+            if (canvas.toBlob) {
+                canvas.toBlob((blob) => blob ? trigger(URL.createObjectURL(blob), true) : trigger(canvas.toDataURL('image/png'), false), 'image/png');
+            } else {
+                trigger(canvas.toDataURL('image/png'), false);
+            }
+        }
+
+        // Start App
+        setupAppIcons();
+        setupInstallPrompt();
+        loadLocalBackup(state.familyCode);
+        updateProfileUI();
+        updateActivityBadge(false);
+        populateWeekSelects();
+        bindEvents();
+        renderAll();
+        initFirebase();
+    </script>
+</body>
+</html>
